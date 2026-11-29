@@ -82,25 +82,20 @@ function seleccionarPlan(tipo) {
 //======================================================
 // MEMBRESÍAS
 //======================================================
+
 async function consultarMembresiaActiva() {
 
     const { data, error } = await supabaseClient
-        .from("suscripciones")
-        .select("id, tipo_plan, fecha_inicio, fecha_fin, estado")
-        .eq("usuario_id", usuario.id)
-        .eq("estado", "activa")
-        .lte("fecha_inicio", new Date().toISOString())
-        .gt("fecha_fin", new Date().toISOString())
-        .order("fecha_fin", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .rpc("obtener_membresia_activa");
 
     if (error) {
         throw error;
     }
 
-    return data;
+    return data?.[0] ?? null;
 }
+
+
 async function actualizarEstadoMembresiaHome() {
 
     const estado = document.getElementById("estadoMembresiaHome");
@@ -850,6 +845,10 @@ let viajeActivo = null;
 
 let relojIntervalo = null;
 let intervaloTiempoDisponible = null;
+
+// Referencia horaria sincronizada con Supabase.
+let horaServidorBaseMs = null;
+let performanceBaseMs = null;
 
 let estaciones = {}
 
@@ -1642,9 +1641,11 @@ async function rentBike() {
             rentModal.hide();
         }
 
-        // 13. Mostrar el viaje activo y actualizar el tiempo.
-        mostrarViajeActivo();
+        // 13. Sincronizar la hora del servidor y actualizar el tiempo.
         await actualizarTiempoDisponibleHoy();
+
+        // Mostrar el viaje activo con el reloj ya sincronizado.
+        mostrarViajeActivo();
 
         // 14. Mostrar confirmación.
         document.getElementById("bicicletaConfirmada").textContent =
@@ -2013,18 +2014,33 @@ function detenerRelojViaje() {
 function actualizarRelojViaje() {
     if (!viajeActivo) return;
 
-    const inicio = new Date(viajeActivo.inicio).getTime();
+    const inicio = Date.parse(viajeActivo.inicio);
 
-    // Validar que la fecha de inicio sea correcta.
     if (!Number.isFinite(inicio)) {
         document.getElementById("relojViaje").textContent =
             "--:--:--";
         return;
     }
 
-    // Evitar que una pequeña diferencia entre relojes
-    // genere valores negativos.
-    const transcurrido = Math.max(0, Date.now() - inicio);
+    // Verificar que el reloj esté sincronizado con Supabase.
+    if (
+        !Number.isFinite(horaServidorBaseMs) ||
+        !Number.isFinite(performanceBaseMs)
+    ) {
+        document.getElementById("relojViaje").textContent =
+            "--:--:--";
+        return;
+    }
+
+    // Calcular la hora actual estimada a partir del servidor.
+    const ahoraServidorEstimado =
+        horaServidorBaseMs +
+        (performance.now() - performanceBaseMs);
+
+    const transcurrido = Math.max(
+        0,
+        ahoraServidorEstimado - inicio
+    );
 
     const horas = Math.floor(transcurrido / 3600000);
     const minutos = Math.floor((transcurrido % 3600000) / 60000);
@@ -2686,52 +2702,33 @@ async function procesarPagoPenalizaciones() {
 }
 
 
+
 async function actualizarTiempoDisponibleHoy() {
 
-    const ahora = new Date();
-
-    // Obtener el inicio y el final del día actual.
-    const inicioDia = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate()
-    );
-
-    const inicioManana = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate() + 1
-    );
-
-    // Consultar los viajes iniciados hoy.
-    const { data: viajesHoy, error } = await supabaseClient
-        .from("viajes")
-        .select("inicio, fin, duracion_segundos, estado")
-        .eq("usuario_id", usuario.id)
-        .gte("inicio", inicioDia.toISOString())
-        .lt("inicio", inicioManana.toISOString())
-        .in("estado", ["finalizado", "en_curso"]);
+    // Consultar a Supabase el tiempo utilizado durante el día argentino.
+    const { data, error } = await supabaseClient
+        .rpc("obtener_estado_tiempo_hoy");
 
     if (error) throw error;
 
-    let tiempoUtilizado = 0;
+    if (!data || data.length === 0) {
+        throw new Error(
+            "No se pudo obtener el tiempo utilizado del día."
+        );
+    }
 
-    viajesHoy.forEach(viaje => {
+    // Sincronizar la referencia horaria con Supabase.
+    const horaServidor = Date.parse(data[0].hora_servidor);
 
-        if (viaje.estado === "finalizado") {
+    if (!Number.isFinite(horaServidor)) {
+        throw new Error("Supabase devolvió una hora de servidor inválida.");
+    }
 
-            tiempoUtilizado +=
-                Number(viaje.duracion_segundos) || 0;
+    horaServidorBaseMs = horaServidor;
+    performanceBaseMs = performance.now();
 
-        } else if (viaje.estado === "en_curso") {
-
-            tiempoUtilizado += Math.floor(
-                (ahora.getTime() - new Date(viaje.inicio).getTime()) / 1000
-            );
-
-        }
-
-    });
+    const tiempoUtilizado =
+        Number(data[0].tiempo_utilizado_segundos) || 0;
 
     // Consultar la membresía activa.
     const membresia = await consultarMembresiaActiva();
@@ -2772,6 +2769,7 @@ async function actualizarTiempoDisponibleHoy() {
 
     return tiempoRestante;
 }
+
 
 
 async function actualizarBicicletasAlquiladasHoy() {
