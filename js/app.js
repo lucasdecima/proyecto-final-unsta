@@ -82,7 +82,6 @@ function seleccionarPlan(tipo) {
 //======================================================
 // MEMBRESÍAS
 //======================================================
-
 async function consultarMembresiaActiva() {
 
     const { data, error } = await supabaseClient
@@ -102,42 +101,53 @@ async function consultarMembresiaActiva() {
 
     return data;
 }
-
-
 async function actualizarEstadoMembresiaHome() {
 
     const estado = document.getElementById("estadoMembresiaHome");
+    const alerta = document.getElementById("alertaMembresiaHome");
+    const icono = document.getElementById("iconoMembresiaHome");
 
-    if (!estado) return;
+    if (!estado || !alerta || !icono) return;
 
     try {
-
         const membresia = await consultarMembresiaActiva();
 
-        if (membresia) {
+        alerta.classList.remove("alert-success", "alert-danger");
 
+        if (membresia) {
             const plan = PLANES_MEMBRESIA[membresia.tipo_plan];
 
             estado.textContent =
                 `${plan?.nombre || "Membresía activa"} - Vigente hasta el ${new Date(membresia.fecha_fin).toLocaleDateString("es-AR")}.`;
 
+            alerta.classList.add("alert-success");
+            estado.classList.remove("text-danger");
+            estado.classList.add("text-success");
+
+            icono.className = "bi bi-check-circle-fill me-2";
+
         } else {
+            estado.textContent = "No tenés una membresía activa.";
 
-            estado.textContent =
-                "No tenés una membresía activa.";
+            alerta.classList.add("alert-danger");
+            estado.classList.remove("text-success");
+            estado.classList.add("text-danger");
 
+            icono.className = "bi bi-exclamation-triangle-fill me-2";
         }
 
     } catch (error) {
+        console.error("Error al consultar la membresía del inicio:", error);
 
-        console.error(
-            "Error al consultar la membresía del inicio:",
-            error
-        );
+        estado.textContent = "No pudimos consultar tu membresía.";
 
-        estado.textContent =
-            "No pudimos consultar tu membresía.";
+        alerta.classList.remove("alert-success");
+        alerta.classList.add("alert-danger");
 
+        estado.classList.remove("text-success");
+        estado.classList.add("text-danger");
+
+        icono.className = "bi bi-exclamation-triangle-fill me-2";
     }
 }
 
@@ -794,16 +804,19 @@ try {
 // 4. Consultar nuevamente la membresía y habilitar el alquiler.
 await actualizarVistaMembresiaAlquiler();
 
-// 5. Preparar el primer paso del alquiler.
+// 5. Actualizar también la membresía que se muestra en el inicio.
+await actualizarEstadoMembresiaHome();
+
+// 6. Preparar el primer paso del alquiler.
 ubicacionVerificada = false;
 pasoAlquilerActual = 1;
 
 mostrarPasoAlquiler(1);
 
-// 6. Limpiar el plan seleccionado.
+// 7. Limpiar el plan seleccionado.
 tipoPlanSeleccionado = null;
 
-// 7. Mostrar la confirmación del pago.
+// 8. Mostrar la confirmación del pago.
 mostrarModal(
     "¡Membresía activada!",
     `Tu ${plan.nombre.toLowerCase()} fue registrada correctamente. Importe: ${formatearImporte(plan.importe)} ARS. Vigencia: ${plan.dias} días. Ya podés comenzar a alquilar una bicicleta.`,
