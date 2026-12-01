@@ -3171,6 +3171,297 @@ function moverBicicletasAnimadas() {
 }
 
 
+// ========================================
+// ANIMACIONES DE SCROLL - P&L BIKE
+// ========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const reducirMovimiento = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    // ------------------------------------
+    // 1. EXPANSIÓN SUTIL DE SECCIONES
+    // ------------------------------------
+
+    const seccionesExpandibles = document.querySelectorAll(
+        ".seccion-expande"
+    );
+
+    // Si el usuario prefiere menos movimiento,
+    // las secciones se muestran directamente.
+    if (reducirMovimiento) {
+
+        seccionesExpandibles.forEach(seccion => {
+            seccion.classList.add("is-expanded");
+        });
+
+    } else {
+
+        const observadorSecciones = new IntersectionObserver(
+            entradas => {
+
+                entradas.forEach(entrada => {
+
+                    if (entrada.isIntersecting) {
+                        entrada.target.classList.add("is-expanded");
+                    } else {
+                        entrada.target.classList.remove("is-expanded");
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.15
+            }
+        );
+
+        seccionesExpandibles.forEach(seccion => {
+            observadorSecciones.observe(seccion);
+        });
+
+    }
+
+
+    // ------------------------------------
+    // 2. APARICIÓN PROGRESIVA DE CONTENIDO
+    // ------------------------------------
+
+    const elementosReveal = document.querySelectorAll(
+        ".tarjeta-reveal, .texto-reveal"
+    );
+
+    if (reducirMovimiento) {
+
+        elementosReveal.forEach(elemento => {
+            elemento.classList.add("is-visible");
+        });
+
+    } else {
+
+        // Asignar un retraso progresivo a las tarjetas
+        // de cada sección, sin reiniciar la secuencia.
+        const retrasosPorSeccion = new Map();
+
+        elementosReveal.forEach(elemento => {
+
+            if (!elemento.classList.contains("tarjeta-reveal")) {
+                return;
+            }
+
+            const seccion = elemento.closest("section");
+
+            if (!seccion) return;
+
+            const indice = retrasosPorSeccion.get(seccion) || 0;
+
+            elemento.style.setProperty(
+                "--reveal-delay",
+                `${indice * 110}ms`
+            );
+
+            retrasosPorSeccion.set(seccion, indice + 1);
+
+        });
+
+        const observadorReveal = new IntersectionObserver(
+            entradas => {
+
+                entradas.forEach(entrada => {
+
+                    if (entrada.isIntersecting) {
+                        entrada.target.classList.add("is-visible");
+                    } else {
+                        entrada.target.classList.remove("is-visible");
+                    }
+
+                });
+
+            },
+            {
+                threshold: 0.18
+            }
+        );
+
+        elementosReveal.forEach(elemento => {
+            observadorReveal.observe(elemento);
+        });
+
+    }
+
+
+    // ------------------------------------
+    // 3. PARALLAX SUTIL DE FONDOS
+    // ------------------------------------
+
+    const seccionesParallax = document.querySelectorAll(
+        ".scroll-parallax"
+    );
+
+    if (!reducirMovimiento && seccionesParallax.length > 0) {
+
+        let animacionPendiente = false;
+
+        function actualizarParallax() {
+
+            const alturaVentana = window.innerHeight;
+
+            seccionesParallax.forEach(seccion => {
+
+                const posicion = seccion.getBoundingClientRect();
+
+                // No calcular elementos fuera de pantalla.
+                if (
+                    posicion.bottom < -100 ||
+                    posicion.top > alturaVentana + 100
+                ) {
+                    return;
+                }
+
+                const centroSeccion =
+                    posicion.top + posicion.height / 2;
+
+                const distancia =
+                    alturaVentana / 2 - centroSeccion;
+
+                const desplazamiento = Math.max(
+                    -30,
+                    Math.min(30, distancia * 0.10)
+                );
+
+                seccion.style.setProperty(
+                    "--parallax-y",
+                    `${desplazamiento}px`
+                );
+
+            });
+
+            animacionPendiente = false;
+        }
+
+        function solicitarActualizacion() {
+
+            if (!animacionPendiente) {
+                animacionPendiente = true;
+                requestAnimationFrame(actualizarParallax);
+            }
+
+        }
+
+        window.addEventListener("scroll", solicitarActualizacion, {
+            passive: true
+        });
+
+        window.addEventListener("resize", solicitarActualizacion);
+
+        actualizarParallax();
+
+    }
+
+});
+
+
+
+/* ========================================
+   CONTADORES ANIMADOS - P&L BIKE
+======================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const contadores = document.querySelectorAll(
+        ".contador-estadistica"
+    );
+
+    if (!contadores.length) return;
+
+    const reducirMovimiento = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    function animarContador(contador) {
+
+        const objetivo = Number(contador.dataset.target);
+        const prefijo = contador.dataset.prefix || "";
+        const sufijo = contador.dataset.suffix || "";
+
+        if (!Number.isFinite(objetivo)) return;
+
+        if (reducirMovimiento) {
+            contador.textContent =
+                prefijo + objetivo.toLocaleString("es-AR") + sufijo;
+            return;
+        }
+
+        const duracion = 1800;
+        const inicio = performance.now();
+
+        function actualizarContador(ahora) {
+
+            const progreso = Math.min(
+                (ahora - inicio) / duracion,
+                1
+            );
+
+            // Curva de aceleración y desaceleración suave.
+            const progresoSuave =
+                1 - Math.pow(1 - progreso, 3);
+
+            const valorActual = Math.floor(
+                progresoSuave * objetivo
+            );
+
+            contador.textContent =
+                prefijo +
+                valorActual.toLocaleString("es-AR") +
+                sufijo;
+
+            if (progreso < 1) {
+                requestAnimationFrame(actualizarContador);
+            } else {
+                contador.textContent =
+                    prefijo +
+                    objetivo.toLocaleString("es-AR") +
+                    sufijo;
+            }
+
+        }
+
+        contador.textContent = prefijo + "0" + sufijo;
+
+        requestAnimationFrame(actualizarContador);
+    }
+
+    const observadorContadores = new IntersectionObserver(
+        entradas => {
+
+            entradas.forEach(entrada => {
+
+                if (entrada.isIntersecting) {
+
+                    animarContador(entrada.target);
+
+                    // Se anima una sola vez por carga de página.
+                    observadorContadores.unobserve(entrada.target);
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.5
+        }
+    );
+
+    contadores.forEach(contador => {
+        observadorContadores.observe(contador);
+    });
+
+});
+
+
  //======================================================
  // INICIALIZACIÓN
  //======================================================

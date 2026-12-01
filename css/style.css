@@ -308,7 +308,7 @@ footer .text-center small {
 }
 
 .plan-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-14px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
 }
 
@@ -339,7 +339,17 @@ footer .text-center small {
     border-color: #b8860b;
 }
 
+.plan-card.tarjeta-reveal.is-visible {
+    transition:
+        opacity 700ms ease,
+        transform 350ms ease,
+        box-shadow 350ms ease;
+}
 
+.plan-card.tarjeta-reveal.is-visible:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.18);
+}
 
 
 /* ==========================================
@@ -961,3 +971,200 @@ footer .text-center small {
     background-color: var(--pl-pine-dark);
     color: white;
 }
+
+
+
+/* ========================================
+   PARALLAX - FONDOS LIMPIOS P&L BIKE
+======================================== */
+
+.scroll-parallax {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Un solo detalle decorativo, sin bloques superpuestos */
+.scroll-parallax::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0;
+
+    background: radial-gradient(
+        circle at 85% 50%,
+        rgba(25, 135, 84, 0.045),
+        transparent 45%
+    );
+
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+}
+
+
+/* ========================================
+   ESTADÍSTICAS DESTACADAS - P&L BIKE
+======================================== */
+
+.estadisticas-impacto {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: #eef4ef;
+    color: #194f3b;
+    padding: 90px 0 !important;
+    box-sizing: border-box;
+}
+
+.estadisticas-impacto > .container {
+    width: 100%;
+}
+
+.estadisticas-etiqueta {
+    color: #b58a42;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.estadisticas-impacto .estadisticas-titulo {
+    display: block;
+    color: #164f3b;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.estadisticas-impacto .estadisticas-descripcion {
+    color: #7b8580;
+    font-size: 1.05rem;
+    margin-bottom: 30px;
+}
+
+.estadistica-impacto-card {
+    min-height: 230px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+    background: #fff;
+    border: 1px solid #e2e9e3;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(30, 70, 48, 0.06);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.estadistica-impacto-card:hover {
+    border-color: rgba(25, 135, 84, 0.25);
+    box-shadow: 0 12px 28px rgba(30, 70, 48, 0.12);
+}
+
+.estadistica-impacto-icono {
+    color: #198754;
+    font-size: 2.4rem;
+    margin-bottom: 18px;
+}
+
+.estadistica-impacto-card h3 {
+    color: #176b50;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.estadistica-impacto-card p {
+    color: #707b75;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+.estadisticas-aclaracion {
+    color: #89938d;
+    font-size: 0.75rem;
+}
+
+
+/* ========================================
+   EXPANSIÓN SUTIL DE TÍTULOS
+======================================== */
+
+.seccion-expande .seccion-titulo,
+.seccion-expande .estadisticas-titulo {
+    opacity: 0;
+    transform: translateY(10px) scaleY(0.98);
+    transform-origin: top center;
+    transition:
+        opacity 650ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seccion-expande.is-expanded .seccion-titulo,
+.seccion-expande.is-expanded .estadisticas-titulo {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+}
+
+
+/* ========================================
+   APARICIÓN PROGRESIVA DE CONTENIDO
+======================================== */
+
+.tarjeta-reveal,
+.texto-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+        opacity 700ms ease,
+        transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.tarjeta-reveal.is-visible,
+.texto-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* ========================================
+   RESPONSIVE Y ACCESIBILIDAD
+======================================== */
+
+@media (max-width: 767px) {
+
+    .estadisticas-impacto {
+        min-height: 100vh;
+        padding: 45px 0 !important;
+    }
+
+    .estadisticas-impacto .estadisticas-descripcion {
+        margin-bottom: 25px;
+    }
+
+    .estadistica-impacto-card {
+        min-height: 175px;
+        padding: 20px 10px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .seccion-expande .seccion-titulo,
+    .seccion-expande .estadisticas-titulo,
+    .tarjeta-reveal,
+    .texto-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .estadistica-impacto-card {
+        transition: none;
+    }
+
+}
+
