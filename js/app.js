@@ -1812,51 +1812,6 @@ function actualizarIndicadoresActividadHoy() {
 }
 
 
-
-function actualizarIndicadoresActividadHoy() {
-    const ahora = new Date();
-
-    const inicioDia = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate()
-    );
-
-    const inicioManana = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate() + 1
-    );
-
-    // Contar viajes finalizados durante el día de hoy.
-    const alquileresFinalizadosHoy = trips.filter(viaje => {
-        if (!viaje.fin) return false;
-
-        const fechaFin = new Date(viaje.fin);
-
-        return fechaFin >= inicioDia && fechaFin < inicioManana;
-    }).length;
-
-    // Contar si el usuario tiene un alquiler actualmente en curso.
-    const alquileresEnCurso = viajeActivo ? 1 : 0;
-
-    const elementoFinalizados =
-        document.getElementById("alquileresFinalizadosHoy");
-
-    const elementoEnCurso =
-        document.getElementById("alquileresEnCurso");
-
-    if (elementoFinalizados) {
-        elementoFinalizados.textContent = alquileresFinalizadosHoy;
-    }
-
-    if (elementoEnCurso) {
-        elementoEnCurso.textContent = alquileresEnCurso;
-    }
-}
-
-
-
 async function cargarHistorialDesdeSupabase() {
     const { data: viajes, error } = await supabaseClient
         .from("viajes")
@@ -2998,43 +2953,268 @@ function eliminarHistorial() {
 }
 
 
-
 // ============================================
 // BICICLETAS SIMULADAS EN MOVIMIENTO
+// Rutas urbanas mediante OpenStreetMap / OSRM
 // ============================================
 
 let bicicletasAnimadas = [];
 let intervaloBicicletas = null;
 
-function iniciarBicicletasAnimadas() {
+let rutasBicicletas = [];
+let rutasBicicletasCargando = false;
+let firmaRutasCargadas = null;
 
-    // Evitar duplicar los cinco marcadores.
-    if (bicicletasAnimadas.length > 0) return;
+const URL_ROUTING_BICICLETAS =
+    "https://routing.openstreetmap.de/routed-bike/route/v1/driving";
 
-    if (!mapaLeaflet) return;
+const CLAVE_CACHE_RUTAS = "plbike_rutas_osm_v1";
 
-    // Tomar directamente las estaciones y coordenadas
-    // cargadas desde Supabase.
-    const estacionesRuta = Object.entries(coordenadasEstaciones)
-        .filter(([nombre, coordenadas]) =>
-            Array.isArray(coordenadas) &&
-            coordenadas.length === 2 &&
-            Number.isFinite(Number(coordenadas[0])) &&
-            Number.isFinite(Number(coordenadas[1]))
-        )
+const VELOCIDAD_BICICLETAS = 8; // metros por segundo
+const INTERVALO_ANIMACION = 50;
+const DURACION_CACHE_RUTAS = 30 * 24 * 60 * 60 * 1000;
+
+
+// Esperar entre solicitudes para respetar el límite del servicio.
+function esperar(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+// Obtener las estaciones ordenadas por ID.
+function obtenerEstacionesParaRutas() {
+
+    return Object.entries(coordenadasEstaciones)
         .map(([nombre, coordenadas]) => ({
             nombre,
+            id: estaciones[nombre]?.id,
             lat: Number(coordenadas[0]),
             lng: Number(coordenadas[1])
-        }));
+        }))
+        .filter(estacion =>
+            Number.isFinite(estacion.lat) &&
+            Number.isFinite(estacion.lng)
+        )
+        .sort((a, b) => Number(a.id) - Number(b.id));
+}
 
-    if (estacionesRuta.length < 2) {
-        console.warn("No hay suficientes estaciones para animar bicicletas.");
-        return;
+
+// Identificar los recorridos según las coordenadas actuales.
+function generarFirmaRutas(estacionesRuta) {
+
+    return JSON.stringify(
+        estacionesRuta.map(estacion => [
+            estacion.id,
+            estacion.nombre,
+            estacion.lat,
+            estacion.lng
+        ])
+    );
+}
+
+
+// Consultar las rutas guardadas en el navegador.
+function obtenerRutasCacheadas(firma) {
+
+    try {
+
+        const cache = JSON.parse(
+            localStorage.getItem(CLAVE_CACHE_RUTAS)
+        );
+
+        if (
+            !cache ||
+            cache.firma !== firma ||
+            !Array.isArray(cache.rutas) ||
+            cache.rutas.length === 0 ||
+            Date.now() - cache.fecha > DURACION_CACHE_RUTAS
+        ) {
+            return null;
+        }
+
+        return cache.rutas;
+
+    } catch (error) {
+
+        console.warn("No se pudo leer la caché de rutas:", error);
+        return null;
+
+    }
+}
+
+
+// Guardar las geometrías para evitar consultas repetidas.
+function guardarRutasCacheadas(firma, rutas) {
+
+    try {
+
+        localStorage.setItem(
+            CLAVE_CACHE_RUTAS,
+            JSON.stringify({
+                firma,
+                fecha: Date.now(),
+                rutas
+            })
+        );
+
+    } catch (error) {
+
+        console.warn("No se pudieron guardar las rutas:", error);
+
+    }
+}
+
+
+// Calcular el circuito completo entre las estaciones.
+async function calcularRutasBicicletas(estacionesRuta) {
+
+    const rutas = [];
+
+    for (let i = 0; i < estacionesRuta.length; i++) {
+
+        const origen = estacionesRuta[i];
+
+        const destino =
+            estacionesRuta[(i + 1) % estacionesRuta.length];
+
+        const coordenadas =
+            `${origen.lng},${origen.lat};${destino.lng},${destino.lat}`;
+
+        const url =
+            `${URL_ROUTING_BICICLETAS}/${coordenadas}` +
+            "?overview=full&geometries=geojson&steps=false";
+
+        const respuesta = await fetch(url);
+
+        if (!respuesta.ok) {
+            throw new Error(
+                `Error HTTP ${respuesta.status} al calcular la ruta.`
+            );
+        }
+
+        const resultado = await respuesta.json();
+
+        if (
+            resultado.code !== "Ok" ||
+            !resultado.routes?.length ||
+            !resultado.routes[0].geometry?.coordinates?.length
+        ) {
+            throw new Error(
+                `No se encontró una ruta entre ${origen.nombre} y ${destino.nombre}.`
+            );
+        }
+
+        rutas.push({
+            origen: origen.nombre,
+            destino: destino.nombre,
+            coordenadas: resultado.routes[0].geometry.coordinates
+        });
+
+        console.log(
+            `Ruta calculada: ${origen.nombre} → ${destino.nombre}`
+        );
+
+        // El servicio público admite como máximo
+        // una solicitud por segundo.
+        if (i < estacionesRuta.length - 1) {
+            await esperar(1100);
+        }
     }
 
-    // Crear cinco bicicletas simuladas.
+    return rutas;
+}
+
+
+// Convertir la geometría GeoJSON a puntos Leaflet
+// y calcular la distancia acumulada de cada tramo.
+function prepararRutaBicicleta(datosRuta) {
+
+    const puntos = datosRuta.coordenadas.map(
+        ([lng, lat]) => L.latLng(lat, lng)
+    );
+
+    const distanciasAcumuladas = [0];
+
+    for (let i = 1; i < puntos.length; i++) {
+
+        const distancia =
+            puntos[i - 1].distanceTo(puntos[i]);
+
+        distanciasAcumuladas.push(
+            distanciasAcumuladas[i - 1] + distancia
+        );
+    }
+
+    return {
+        origen: datosRuta.origen,
+        destino: datosRuta.destino,
+        puntos,
+        distanciasAcumuladas,
+        distanciaTotal:
+            distanciasAcumuladas[distanciasAcumuladas.length - 1]
+    };
+}
+
+
+// Obtener la posición de una bicicleta sobre una ruta.
+// La interpolación se realiza entre puntos consecutivos
+// de la geometría vial, no entre estaciones.
+function obtenerPosicionEnRuta(ruta, distancia) {
+
+    if (distancia <= 0) {
+        return ruta.puntos[0];
+    }
+
+    if (distancia >= ruta.distanciaTotal) {
+        return ruta.puntos[ruta.puntos.length - 1];
+    }
+
+    let indice = 1;
+
+    while (
+        indice < ruta.distanciasAcumuladas.length &&
+        ruta.distanciasAcumuladas[indice] < distancia
+    ) {
+        indice++;
+    }
+
+    const distanciaAnterior =
+        ruta.distanciasAcumuladas[indice - 1];
+
+    const distanciaSiguiente =
+        ruta.distanciasAcumuladas[indice];
+
+    const longitudTramo =
+        distanciaSiguiente - distanciaAnterior;
+
+    const progreso =
+        (distancia - distanciaAnterior) / longitudTramo;
+
+    const origen = ruta.puntos[indice - 1];
+    const destino = ruta.puntos[indice];
+
+    return L.latLng(
+        origen.lat + (destino.lat - origen.lat) * progreso,
+        origen.lng + (destino.lng - origen.lng) * progreso
+    );
+}
+
+
+// Crear los cinco marcadores una vez calculadas las rutas.
+function crearBicicletasAnimadas() {
+
     for (let i = 0; i < 5; i++) {
+
+        const indiceRuta = i % rutasBicicletas.length;
+
+        const ruta = rutasBicicletas[indiceRuta];
+
+        // Distribuir las bicicletas a lo largo del circuito.
+        const distanciaInicial =
+            ruta.distanciaTotal * ((i * 0.18) % 1);
+
+        const posicionInicial =
+            obtenerPosicionEnRuta(ruta, distanciaInicial);
 
         const icono = L.divIcon({
             className: "bicicleta-movil-wrapper",
@@ -3047,126 +3227,179 @@ function iniciarBicicletasAnimadas() {
             iconAnchor: [20, 15]
         });
 
-        const estacionInicial = estacionesRuta[i % estacionesRuta.length];
+        const marcador = L.marker(posicionInicial, {
+            icon: icono,
+            zIndexOffset: 1000,
+            interactive: true
+        }).addTo(mapaLeaflet);
 
-        const marcador = L.marker(
-            [estacionInicial.lat, estacionInicial.lng],
-            {
-                icon: icono,
-                zIndexOffset: 1000,
-                interactive: true
-            }
-        ).addTo(mapaLeaflet);
-
-        marcador.bindPopup(
-            "<strong>Bicicleta en movimiento</strong><br>"
-        );
+        marcador.bindPopup(`
+            <strong>Bicicleta simulada</strong><br>
+            Recorrido: ${ruta.origen} → ${ruta.destino}
+        `);
 
         bicicletasAnimadas.push({
             marcador,
-            estacionActual: i % estacionesRuta.length,
-            progreso: i * 0.17
+            indiceRuta,
+            distanciaRecorrida: distanciaInicial,
+            ultimaActualizacion: performance.now()
         });
     }
-
-    // Iniciar el movimiento continuo.
-    intervaloBicicletas = setInterval(
-        moverBicicletasAnimadas,
-        50
-    );
-
-    console.log("Cinco bicicletas animadas iniciadas.");
 }
 
 
-function moverBicicletasAnimadas() {
+// Inicializar las rutas y los marcadores.
+async function iniciarBicicletasAnimadas() {
 
-    const cantidadEstaciones = Object.keys(coordenadasEstaciones).length;
+    if (!mapaLeaflet || rutasBicicletasCargando) return;
 
-    const estacionesRuta = Object.values(coordenadasEstaciones)
-        .filter(coordenadas =>
-            Array.isArray(coordenadas) &&
-            coordenadas.length === 2 &&
-            Number.isFinite(Number(coordenadas[0])) &&
-            Number.isFinite(Number(coordenadas[1]))
+    const estacionesRuta = obtenerEstacionesParaRutas();
+
+    if (estacionesRuta.length < 2) {
+        console.warn(
+            "No hay suficientes estaciones para animar bicicletas."
         );
+        return;
+    }
 
-    if (estacionesRuta.length < 2) return;
+    const firma = generarFirmaRutas(estacionesRuta);
+
+    // Si ya están cargadas las mismas rutas, no reiniciar.
+    if (
+        firma === firmaRutasCargadas &&
+        bicicletasAnimadas.length === 5
+    ) {
+        return;
+    }
+
+    rutasBicicletasCargando = true;
+
+    // Limpiar una animación anterior si fuera necesario.
+    if (intervaloBicicletas) {
+        clearInterval(intervaloBicicletas);
+        intervaloBicicletas = null;
+    }
 
     bicicletasAnimadas.forEach(bicicleta => {
-
-        const origen = estacionesRuta[bicicleta.estacionActual];
-
-        const siguienteIndice =
-            (bicicleta.estacionActual + 1) % estacionesRuta.length;
-
-        const destino = estacionesRuta[siguienteIndice];
-
-        bicicleta.progreso += 0.002;
-
-        if (bicicleta.progreso >= 1) {
-            bicicleta.progreso = 0;
-            bicicleta.estacionActual = siguienteIndice;
-        }
-
-        const lat =
-            Number(origen[0]) +
-            (Number(destino[0]) - Number(origen[0])) *
-            bicicleta.progreso;
-
-        const lng =
-            Number(origen[1]) +
-            (Number(destino[1]) - Number(origen[1])) *
-            bicicleta.progreso;
-
-        bicicleta.marcador.setLatLng([lat, lng]);
+        mapaLeaflet.removeLayer(bicicleta.marcador);
     });
-}
 
-function moverBicicletasAnimadas() {
+    bicicletasAnimadas = [];
 
-    const estacionesRuta = Object.values(coordenadasEstaciones)
-        .filter(coordenadas =>
-            Array.isArray(coordenadas) &&
-            coordenadas.length === 2 &&
-            Number.isFinite(Number(coordenadas[0])) &&
-            Number.isFinite(Number(coordenadas[1]))
+    try {
+
+        // Intentar recuperar las rutas guardadas.
+        let rutasGuardadas = obtenerRutasCacheadas(firma);
+
+        // Si no hay caché válida, consultar OpenStreetMap.
+        if (!rutasGuardadas) {
+
+            console.log("Calculando recorridos urbanos...");
+
+            rutasGuardadas =
+                await calcularRutasBicicletas(estacionesRuta);
+
+            guardarRutasCacheadas(firma, rutasGuardadas);
+        }
+
+        rutasBicicletas = rutasGuardadas.map(
+            prepararRutaBicicleta
         );
 
-    if (estacionesRuta.length < 2) return;
+        if (
+            rutasBicicletas.length !== estacionesRuta.length ||
+            rutasBicicletas.some(ruta =>
+                ruta.puntos.length < 2 ||
+                !Number.isFinite(ruta.distanciaTotal) ||
+                ruta.distanciaTotal <= 0
+            )
+        ) {
+            throw new Error(
+                "Las rutas calculadas no tienen geometrías válidas."
+            );
+        }
+
+        crearBicicletasAnimadas();
+
+        firmaRutasCargadas = firma;
+
+        intervaloBicicletas = setInterval(
+            moverBicicletasAnimadas,
+            INTERVALO_ANIMACION
+        );
+
+        console.log(
+            "Cinco bicicletas animadas iniciadas con rutas urbanas."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "No se pudieron cargar los recorridos de las bicicletas:",
+            error
+        );
+
+        console.warn(
+            "Las bicicletas permanecerán sin animación. No se utilizarán trayectorias rectas de reemplazo."
+        );
+
+    } finally {
+
+        rutasBicicletasCargando = false;
+
+    }
+}
+
+
+// ÚNICA función de movimiento.
+// Avanza por los puntos de las calles calculadas.
+function moverBicicletasAnimadas() {
+
+    if (!rutasBicicletas.length) return;
+
+    const ahora = performance.now();
 
     bicicletasAnimadas.forEach(bicicleta => {
 
-        // Avanzar el recorrido.
-        bicicleta.progreso += 0.002;
+        const tiempoTranscurrido =
+            (ahora - bicicleta.ultimaActualizacion) / 1000;
 
-        // Si llegó a la siguiente estación, actualizar el tramo.
-        while (bicicleta.progreso >= 1) {
-            bicicleta.progreso -= 1;
+        bicicleta.ultimaActualizacion = ahora;
 
-            bicicleta.estacionActual =
-                (bicicleta.estacionActual + 1) % estacionesRuta.length;
+        bicicleta.distanciaRecorrida +=
+            VELOCIDAD_BICICLETAS * tiempoTranscurrido;
+
+        // Pasar al siguiente tramo cuando llega a destino.
+        while (
+            bicicleta.distanciaRecorrida >=
+            rutasBicicletas[bicicleta.indiceRuta].distanciaTotal
+        ) {
+
+            bicicleta.distanciaRecorrida -=
+                rutasBicicletas[bicicleta.indiceRuta].distanciaTotal;
+
+            bicicleta.indiceRuta =
+                (bicicleta.indiceRuta + 1) %
+                rutasBicicletas.length;
+
+            const nuevaRuta =
+                rutasBicicletas[bicicleta.indiceRuta];
+
+            bicicleta.marcador.setPopupContent(`
+                <strong>Bicicleta simulada</strong><br>
+                Recorrido: ${nuevaRuta.origen} → ${nuevaRuta.destino}
+            `);
         }
 
-        const origen = estacionesRuta[bicicleta.estacionActual];
+        const rutaActual =
+            rutasBicicletas[bicicleta.indiceRuta];
 
-        const siguienteIndice =
-            (bicicleta.estacionActual + 1) % estacionesRuta.length;
+        const posicion = obtenerPosicionEnRuta(
+            rutaActual,
+            bicicleta.distanciaRecorrida
+        );
 
-        const destino = estacionesRuta[siguienteIndice];
-
-        // Calcular la posición intermedia.
-        const lat =
-            Number(origen[0]) +
-            (Number(destino[0]) - Number(origen[0])) *
-            bicicleta.progreso;
-
-        const lng =
-            Number(origen[1]) +
-            (Number(destino[1]) - Number(origen[1])) *
-            bicicleta.progreso;
-
-        bicicleta.marcador.setLatLng([lat, lng]);
+        bicicleta.marcador.setLatLng(posicion);
     });
 }
 
