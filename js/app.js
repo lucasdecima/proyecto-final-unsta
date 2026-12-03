@@ -345,23 +345,24 @@ function limpiarSeleccionBicicleta() {
     document.getElementById("btnAlquilar").disabled = true;
 }
 
-function mostrarBicicletasDisponibles() {
-    const origen = document.getElementById("origen").value;
 
+function mostrarBicicletasDisponibles() {
+
+    const origen = document.getElementById("origen").value;
     const contenedor = document.getElementById("contenedorBicicletas");
     const lista = document.getElementById("listaBicicletas");
 
     const estacion = estaciones[origen];
 
-    lista.innerHTML = "";
+    lista.replaceChildren();
+
     bicicletaSeleccionada = null;
-    qrVerificado = false;
 
     document.getElementById("contenedorQR").classList.add("d-none");
     document.getElementById("btnAlquilar").disabled = true;
-    document.getElementById("btnContinuarPaso").disabled = true;
 
-    if (!estacion || !estacion.bicicletas || estacion.bicicletas.length === 0) {
+    if (!estacion || estacion.bicicletas.length === 0) {
+
         contenedor.classList.add("d-none");
 
         mostrarMensaje(
@@ -374,13 +375,13 @@ function mostrarBicicletasDisponibles() {
     }
 
     estacion.bicicletas.forEach(bicicleta => {
+
         const boton = document.createElement("button");
 
-        boton.type = "button";
-        boton.className =
-        "btn btn-outline-success w-100 text-start mb-2 bicicleta-item";
-        boton.innerHTML =
-        `${iconoBicicleta("me-2")} ${bicicleta.codigo}`;
+        boton.className = "btn btn-outline-success w-100 text-start mb-2";
+
+        // textContent evita interpretar el código como HTML.
+        boton.textContent = "🚲 " + bicicleta.codigo;
 
         boton.addEventListener("click", () => {
             seleccionarBicicleta(bicicleta);
@@ -1297,6 +1298,7 @@ async function cargarEstacionesPublicasDesdeSupabase() {
     console.log("Estaciones públicas cargadas:", estaciones);
 }
 
+
 function renderMapaPublico() {
 
     inicializarMapa(true);
@@ -1313,10 +1315,14 @@ function renderMapaPublico() {
             icon: crearIconoEstacionPublica()
         }).addTo(mapaLeaflet);
 
-        marcador.bindPopup(`<strong>${nombre}</strong>`);
+        // Construimos el contenido del popup de forma segura.
+        const contenido = document.createElement("strong");
+        contenido.textContent = nombre;
 
+        marcador.bindPopup(contenido);
     });
 }
+
 
 
 
@@ -1812,7 +1818,16 @@ function actualizarIndicadoresActividadHoy() {
 }
 
 
+
 async function cargarHistorialDesdeSupabase() {
+
+    // Verificar que exista un usuario autenticado.
+    if (!usuario?.id) {
+        trips = [];
+        throw new Error("No hay un usuario autenticado para consultar el historial.");
+    }
+
+    // Consultar los viajes finalizados del usuario.
     const { data: viajes, error } = await supabaseClient
         .from("viajes")
         .select(`
@@ -1843,31 +1858,49 @@ async function cargarHistorialDesdeSupabase() {
             viajes.flatMap(viaje => [
                 viaje.estacion_origen_id,
                 viaje.estacion_destino_id
-            ]).filter(id => id !== null)
+            ]).filter(id => id !== null && id !== undefined)
         )
     ];
 
     const bicicletasIds = [
-        ...new Set(viajes.map(viaje => viaje.bicicleta_id))
+        ...new Set(
+            viajes
+                .map(viaje => viaje.bicicleta_id)
+                .filter(id => id !== null && id !== undefined)
+        )
     ];
 
     // Consultar los nombres de las estaciones.
-    const { data: estacionesDB, error: errorEstaciones } =
-        await supabaseClient
-            .from("estaciones")
-            .select("id, nombre")
-            .in("id", estacionesIds);
+    let estacionesDB = [];
 
-    if (errorEstaciones) throw errorEstaciones;
+    if (estacionesIds.length > 0) {
+
+        const { data, error: errorEstaciones } =
+            await supabaseClient
+                .from("estaciones")
+                .select("id, nombre")
+                .in("id", estacionesIds);
+
+        if (errorEstaciones) throw errorEstaciones;
+
+        estacionesDB = data || [];
+    }
 
     // Consultar los códigos de las bicicletas.
-    const { data: bicicletasDB, error: errorBicicletas } =
-        await supabaseClient
-            .from("bicicletas")
-            .select("id, codigo")
-            .in("id", bicicletasIds);
+    let bicicletasDB = [];
 
-    if (errorBicicletas) throw errorBicicletas;
+    if (bicicletasIds.length > 0) {
+
+        const { data, error: errorBicicletas } =
+            await supabaseClient
+                .from("bicicletas")
+                .select("id, codigo")
+                .in("id", bicicletasIds);
+
+        if (errorBicicletas) throw errorBicicletas;
+
+        bicicletasDB = data || [];
+    }
 
     // Crear mapas para relacionar los IDs con sus nombres.
     const nombresEstaciones = Object.fromEntries(
@@ -1884,23 +1917,29 @@ async function cargarHistorialDesdeSupabase() {
         ])
     );
 
-    // Adaptar los datos de Supabase al formato que utiliza la aplicación.
-    trips = viajes.map(viaje => ({
-        id: viaje.id,
-        bicicletaId: viaje.bicicleta_id,
-        bicicletaCodigo: codigosBicicletas[viaje.bicicleta_id] || "-",
-        fecha: viaje.fin
-            ? new Date(viaje.fin).toLocaleString("es-AR")
-            : "-",
-        timestamp: new Date(viaje.inicio).getTime(),
-        origen: nombresEstaciones[viaje.estacion_origen_id] || "-",
-        destino: nombresEstaciones[viaje.estacion_destino_id] || "-",
-        km: Number(viaje.km) || 0,
-        duracionSegundos: viaje.duracion_segundos || 0,
-        inicio: viaje.inicio,
-        fin: viaje.fin,
-        estado: viaje.estado
-    }));
+    // Adaptar los datos de Supabase al formato de la aplicación.
+    trips = viajes.map(viaje => {
+
+        const kilometros = Number(viaje.km);
+        const duracion = Number(viaje.duracion_segundos);
+
+        return {
+            id: viaje.id,
+            bicicletaId: viaje.bicicleta_id,
+            bicicletaCodigo: codigosBicicletas[viaje.bicicleta_id] || "-",
+            fecha: viaje.fin
+                ? new Date(viaje.fin).toLocaleString("es-AR")
+                : "-",
+            timestamp: new Date(viaje.inicio).getTime(),
+            origen: nombresEstaciones[viaje.estacion_origen_id] || "-",
+            destino: nombresEstaciones[viaje.estacion_destino_id] || "-",
+            km: Number.isFinite(kilometros) ? kilometros : 0,
+            duracionSegundos: Number.isFinite(duracion) ? duracion : 0,
+            inicio: viaje.inicio,
+            fin: viaje.fin,
+            estado: viaje.estado
+        };
+    });
 }
 
 
@@ -1929,18 +1968,24 @@ function mostrarViajeActivo() {
         viajeActivo.destino;
 
     // Cargamos las estaciones disponibles como lugares de devolución.
-    selector.innerHTML = `
-        <option value="">Seleccioná dónde devolver la bicicleta</option>
-    `;
-
+    selector.replaceChildren();
+    
+    const opcionInicial = document.createElement("option");
+    opcionInicial.value = "";
+    opcionInicial.textContent =
+        "Seleccioná dónde devolver la bicicleta";
+    
+    selector.appendChild(opcionInicial);
+    
     Object.entries(estaciones).forEach(([nombre, estacion]) => {
-        selector.innerHTML += `
-            <option value="${estacion.id}">
-                ${nombre}
-            </option>
-        `;
+        const opcion = document.createElement("option");
+    
+        opcion.value = String(estacion.id);
+        opcion.textContent = nombre;
+    
+        selector.appendChild(opcion);
     });
-
+    
     selector.value = "";
 
     iniciarRelojViaje();
@@ -2018,7 +2063,6 @@ function actualizarRelojViaje() {
             "🟢 Tiempo máximo por viaje: 60 minutos.";
     }
 }
-
 
 
 async function finalizarViaje() {
@@ -2119,18 +2163,18 @@ async function finalizarViaje() {
 
         }
 
-        // Preparar la espera antes de mostrar la confirmación.
+        // Esperar siempre a que se cierre la confirmación de devolución.
         const modalDevolucion = document.getElementById("messageModal");
 
-        const modalCerrado = encuestaPendiente
-            ? new Promise(resolve => {
-                modalDevolucion.addEventListener(
-                    "hidden.bs.modal",
-                    resolve,
-                    { once: true }
-                );
-            })
-            : null;
+        const modalCerrado = new Promise(resolve => {
+
+            modalDevolucion.addEventListener(
+                "hidden.bs.modal",
+                resolve,
+                { once: true }
+            );
+
+        });
 
         // Mostrar confirmación de devolución.
         mostrarModal(
@@ -2139,9 +2183,58 @@ async function finalizarViaje() {
             "success"
         );
 
-        // Invitar a responder únicamente después de cerrar el mensaje.
+        // Esperar a que el usuario cierre la confirmación.
+        await modalCerrado;
+
+        // Ofrecer el reporte opcional de desperfectos.
+        const resultadoReporte = await mostrarModalReporteDesperfecto(viajeId);
+
+        // Informar el resultado del reporte sin confundirlo con la devolución.
+        if (resultadoReporte === "enviado") {
+
+            const esperaConfirmacionReporte = new Promise(resolve => {
+
+                modalDevolucion.addEventListener(
+                    "hidden.bs.modal",
+                    resolve,
+                    { once: true }
+                );
+
+            });
+
+            mostrarModal(
+                "Reporte registrado",
+                "Gracias por informar el desperfecto. La bicicleta quedó fuera de servicio hasta que sea revisada.",
+                "success"
+            );
+
+            await esperaConfirmacionReporte;
+
+        } else if (resultadoReporte === "error") {
+
+            const esperaErrorReporte = new Promise(resolve => {
+
+                modalDevolucion.addEventListener(
+                    "hidden.bs.modal",
+                    resolve,
+                    { once: true }
+                );
+
+            });
+
+            mostrarModal(
+                "No se pudo registrar el reporte",
+                modalReporteError(),
+                "danger"
+            );
+
+            await esperaErrorReporte;
+
+        }
+
+        // Invitar a responder la encuesta únicamente cuando
+        // todos los modales anteriores se hayan cerrado.
         if (encuestaPendiente) {
-            await modalCerrado;
             invitarAResponderEncuesta(encuestaPendiente.id);
         }
 
@@ -2164,12 +2257,24 @@ async function finalizarViaje() {
 }
 
 
+function modalReporteError() {
+
+    const modal = document.getElementById("reporteDesperfectoModal");
+
+    return modal.dataset.errorReporte ||
+        "Ocurrió un error inesperado al registrar el desperfecto.";
+
+}
 
 //======================================================
 // ENCUESTAS DE SATISFACCIÓN
 //======================================================
-
 async function cargarEncuestasPendientesDesdeSupabase() {
+
+    if (!usuario?.id) {
+        console.error("No hay un usuario autenticado para consultar las encuestas.");
+        return;
+    }
 
     const { data, error } = await supabaseClient
         .from("encuestas_satisfaccion")
@@ -2182,15 +2287,8 @@ async function cargarEncuestasPendientesDesdeSupabase() {
         throw error;
     }
 
-    console.log("Resultado de consulta de membresía:", {
-        usuarioId: usuario?.id,
-        membresiaEncontrada: data,
-        fechaActual: new Date().toISOString()
-    });
-
     mostrarEncuestasPendientes(data || []);
 }
-
 
 function mostrarEncuestasPendientes(encuestas) {
 
@@ -2202,93 +2300,140 @@ function mostrarEncuestasPendientes(encuestas) {
         return;
     }
 
-    // Actualizar el contador de encuestas pendientes.
+    if (!Array.isArray(encuestas)) {
+        console.error("Los datos de encuestas no tienen un formato válido.");
+        return;
+    }
+
+    // Actualizar el contador.
     cantidad.textContent = encuestas.length;
+
+    // Limpiar el contenido anterior.
+    lista.replaceChildren();
 
     // Mostrar un mensaje si no hay encuestas pendientes.
     if (encuestas.length === 0) {
 
-        lista.innerHTML = `
-            <p class="text-muted mb-0">
-                No tenés encuestas pendientes. ¡Gracias por utilizar P&L BIKE!
-            </p>
-        `;
+        const mensaje = document.createElement("p");
+        mensaje.className = "text-muted mb-0";
+        mensaje.textContent =
+            "No tenés encuestas pendientes. ¡Gracias por utilizar P&L BIKE!";
 
+        lista.appendChild(mensaje);
         return;
     }
 
-    // Mostrar cada encuesta pendiente.
-    lista.innerHTML = encuestas.map(encuesta => {
+    // Crear cada encuesta utilizando elementos del DOM.
+    encuestas.forEach(encuesta => {
 
-        const fecha = new Date(encuesta.fecha_creacion)
-            .toLocaleDateString("es-AR");
+        const contenedor = document.createElement("div");
+        contenedor.className = "border rounded p-3 mb-3";
 
-        return `
-            <div class="border rounded p-3 mb-3">
+        const fila = document.createElement("div");
+        fila.className =
+            "d-flex justify-content-between align-items-center flex-wrap gap-2";
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        const informacion = document.createElement("div");
 
-                    <div>
-                        <strong>Encuesta del viaje #${encuesta.viaje_id}</strong>
+        const titulo = document.createElement("strong");
+        titulo.textContent = `Encuesta del viaje #${encuesta.viaje_id}`;
 
-                        <div class="text-muted small">
-                            Fecha: ${fecha}
-                        </div>
+        const fechaElemento = document.createElement("div");
+        fechaElemento.className = "text-muted small";
 
-                        <span class="badge bg-warning text-dark mt-2">
-                            Pendiente
-                        </span>
-                    </div>
+        const fecha = new Date(encuesta.fecha_creacion);
 
-                    <button
-                        type="button"
-                        class="btn btn-success btn-sm"
-                        onclick="abrirEncuesta(${encuesta.id})"
-                    >
-                        <i class="bi bi-star me-1"></i>
-                        Responder encuesta
-                    </button>
+        fechaElemento.textContent = Number.isNaN(fecha.getTime())
+            ? "Fecha no disponible"
+            : `Fecha: ${fecha.toLocaleDateString("es-AR")}`;
 
-                </div>
+        const estado = document.createElement("span");
+        estado.className = "badge bg-warning text-dark mt-2";
+        estado.textContent = "Pendiente";
 
-            </div>
-        `;
+        informacion.append(titulo, fechaElemento, estado);
 
-    }).join("");
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "btn btn-success btn-sm";
+
+        const icono = document.createElement("i");
+        icono.className = "bi bi-star me-1";
+
+        boton.append(icono, document.createTextNode("Responder encuesta"));
+
+        const encuestaId = Number(encuesta.id);
+
+        if (Number.isSafeInteger(encuestaId) && encuestaId > 0) {
+            boton.addEventListener("click", () => {
+                abrirEncuesta(encuestaId);
+            });
+        } else {
+            boton.disabled = true;
+            console.error("ID de encuesta inválido:", encuesta.id);
+        }
+
+        fila.append(informacion, boton);
+        contenedor.appendChild(fila);
+        lista.appendChild(contenedor);
+    });
 }
-
 
 function abrirEncuesta(encuestaId) {
 
-    // Guardar el ID de la encuesta seleccionada.
-    document.getElementById("encuestaId").value = encuestaId;
+    // Validar el ID de la encuesta.
+    const id = Number(encuestaId);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        console.error("El ID de la encuesta no es válido.");
+        return;
+    }
+
+    // Obtener los elementos del formulario.
+    const campoId = document.getElementById("encuestaId");
+    const calificacion = document.getElementById("calificacionGeneral");
+    const estadoBicicleta = document.getElementById("estadoBicicleta");
+    const experienciaEstacion = document.getElementById("experienciaEstacion");
+    const comentario = document.getElementById("comentarioEncuesta");
+    const error = document.getElementById("errorEncuesta");
+    const boton = document.getElementById("btnGuardarEncuesta");
+    const modalElemento = document.getElementById("encuestaRespuestaModal");
+
+    if (
+        !campoId ||
+        !calificacion ||
+        !estadoBicicleta ||
+        !experienciaEstacion ||
+        !comentario ||
+        !error ||
+        !boton ||
+        !modalElemento
+    ) {
+        console.error("No se encontraron todos los elementos del formulario de encuesta.");
+        return;
+    }
+
+    // Guardar el ID validado.
+    campoId.value = id;
 
     // Limpiar las respuestas anteriores.
-    document.getElementById("calificacionGeneral").value = "";
-    document.getElementById("estadoBicicleta").value = "";
-    document.getElementById("experienciaEstacion").value = "";
-    document.getElementById("comentarioEncuesta").value = "";
+    calificacion.value = "";
+    estadoBicicleta.value = "";
+    experienciaEstacion.value = "";
+    comentario.value = "";
 
     // Limpiar mensajes de error anteriores.
-    const error = document.getElementById("errorEncuesta");
-
     error.textContent = "";
     error.classList.add("d-none");
 
     // Restablecer el botón.
-    const boton = document.getElementById("btnGuardarEncuesta");
-
     boton.disabled = false;
     boton.textContent = "Enviar encuesta";
 
-    // Abrir el modal de respuesta.
-    const modal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("encuestaRespuestaModal")
-    );
-
+    // Abrir el modal.
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElemento);
     modal.show();
 }
-
 
 function invitarAResponderEncuesta(encuestaId) {
 
@@ -2320,12 +2465,13 @@ function responderEncuestaInvitacion() {
 }
 
 
+
 async function guardarRespuestaEncuesta() {
 
-    const encuestaId = document.getElementById("encuestaId").value;
-    const calificacionGeneral = document.getElementById("calificacionGeneral").value;
-    const estadoBicicleta = document.getElementById("estadoBicicleta").value;
-    const experienciaEstacion = document.getElementById("experienciaEstacion").value;
+    const encuestaId = Number(document.getElementById("encuestaId").value);
+    const calificacionGeneral = Number(document.getElementById("calificacionGeneral").value);
+    const estadoBicicleta = Number(document.getElementById("estadoBicicleta").value);
+    const experienciaEstacion = Number(document.getElementById("experienciaEstacion").value);
     const comentario = document.getElementById("comentarioEncuesta").value.trim();
 
     const errorEncuesta = document.getElementById("errorEncuesta");
@@ -2334,20 +2480,33 @@ async function guardarRespuestaEncuesta() {
     errorEncuesta.classList.add("d-none");
     errorEncuesta.textContent = "";
 
-    // Validar campos obligatorios.
-    if (
-        !encuestaId ||
-        !calificacionGeneral ||
-        !estadoBicicleta ||
-        !experienciaEstacion
-    ) {
-        errorEncuesta.textContent = "Completá las tres calificaciones antes de continuar.";
+    // Validar el ID de la encuesta.
+    if (!Number.isSafeInteger(encuestaId) || encuestaId <= 0) {
+        errorEncuesta.textContent = "La encuesta seleccionada no es válida.";
         errorEncuesta.classList.remove("d-none");
         return;
     }
 
+    // Validar las tres calificaciones.
+    const calificaciones = [
+        calificacionGeneral,
+        estadoBicicleta,
+        experienciaEstacion
+    ];
+
+    if (!calificaciones.every(
+        valor => Number.isInteger(valor) && valor >= 1 && valor <= 5
+    )) {
+        errorEncuesta.textContent =
+            "Completá las tres calificaciones con valores entre 1 y 5.";
+        errorEncuesta.classList.remove("d-none");
+        return;
+    }
+
+    // Validar el comentario.
     if (comentario.length > 1000) {
-        errorEncuesta.textContent = "El comentario no puede superar los 1000 caracteres.";
+        errorEncuesta.textContent =
+            "El comentario no puede superar los 1000 caracteres.";
         errorEncuesta.classList.remove("d-none");
         return;
     }
@@ -2357,11 +2516,12 @@ async function guardarRespuestaEncuesta() {
 
     try {
 
+        // Guardar la respuesta directamente en Supabase.
         const { error } = await supabaseClient.rpc("responder_encuesta", {
-            p_encuesta_id: Number(encuestaId),
-            p_calificacion_general: Number(calificacionGeneral),
-            p_estado_bicicleta: Number(estadoBicicleta),
-            p_experiencia_estacion: Number(experienciaEstacion),
+            p_encuesta_id: encuestaId,
+            p_calificacion_general: calificacionGeneral,
+            p_estado_bicicleta: estadoBicicleta,
+            p_experiencia_estacion: experienciaEstacion,
             p_comentario: comentario || null
         });
 
@@ -2377,14 +2537,23 @@ async function guardarRespuestaEncuesta() {
             modal.hide();
         }
 
-        // Actualizar la lista de encuestas pendientes.
-        await cargarEncuestasPendientesDesdeSupabase();
-
         // Informar que la respuesta se guardó correctamente.
         const mensaje = document.getElementById("mensajeEncuestas");
+
         mensaje.textContent = "¡Gracias por compartir tu opinión!";
         mensaje.classList.remove("d-none", "alert-danger");
         mensaje.classList.add("alert-success");
+
+        // Actualizar el listado sin confundir un error de consulta
+        // con un error al guardar la respuesta.
+        try {
+            await cargarEncuestasPendientesDesdeSupabase();
+        } catch (errorActualizacion) {
+            console.error(
+                "La respuesta se guardó, pero no se pudo actualizar el listado:",
+                errorActualizacion
+            );
+        }
 
     } catch (error) {
 
@@ -2398,12 +2567,131 @@ async function guardarRespuestaEncuesta() {
     } finally {
 
         btnGuardar.disabled = false;
-        btnGuardar.textContent = "Enviar respuesta";
+        btnGuardar.textContent = "Enviar encuesta";
 
     }
 }
 
+/****REPORTAR BICICLETA*/
 
+function mostrarModalReporteDesperfecto(viajeId) {
+
+    const modal = document.getElementById("reporteDesperfectoModal");
+
+    document.getElementById("tipoProblemaBicicleta").value = "";
+    document.getElementById("descripcionDesperfecto").value = "";
+
+    modal.dataset.viajeId = viajeId;
+    modal.dataset.reporteResultado = "";
+    modal.dataset.errorReporte = "";
+
+    return new Promise(resolve => {
+
+        modal.addEventListener(
+            "hidden.bs.modal",
+            function () {
+
+                resolve(
+                    modal.dataset.reporteResultado || "omitido"
+                );
+
+            },
+            { once: true }
+        );
+
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+
+    });
+}
+
+
+//ENVIAR EL REPORTE A SUPABASE //
+
+async function enviarReporteDesperfecto() {
+
+    const modal = document.getElementById("reporteDesperfectoModal");
+
+    const viajeId = Number(modal.dataset.viajeId);
+
+    const tipoProblema = document.getElementById(
+        "tipoProblemaBicicleta"
+    ).value;
+
+    const descripcion = document.getElementById(
+        "descripcionDesperfecto"
+    ).value.trim();
+
+    const boton = document.getElementById(
+        "btnEnviarReporteDesperfecto"
+    );
+
+    if (!tipoProblema) {
+
+        document.getElementById("tipoProblemaBicicleta").reportValidity();
+        return;
+    
+    }
+
+    boton.disabled = true;
+    boton.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Enviando...
+    `;
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "reportar_bicicleta_danada",
+            {
+                p_viaje_id: viajeId,
+                p_tipo_problema: tipoProblema,
+                p_descripcion: descripcion || null
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error("Supabase no devolvió el identificador del reporte.");
+        }
+
+        modal.dataset.reporteResultado = "enviado";
+
+        // La RPC ya registró el reporte y actualizó el inventario.
+        // Recargamos las estaciones para reflejar la bicicleta en mantenimiento.
+        try {
+
+            await cargarEstacionesDesdeSupabase();
+
+            actualizarSelectEstaciones();
+            renderEstaciones();
+
+        } catch (errorActualizacion) {
+
+            console.error(
+                "El reporte se registró, pero no se pudo actualizar la vista de estaciones:",
+                errorActualizacion
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Error al reportar el desperfecto:", error);
+
+        modal.dataset.reporteResultado = "error";
+        modal.dataset.errorReporte = error.message ||
+            "No se pudo registrar el reporte.";
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = "Enviar reporte";
+
+        bootstrap.Modal.getOrCreateInstance(modal).hide();
+
+    }
+}
 
 //======================================================
 // PERFIL Y ESTADÍSTICAS
@@ -2851,13 +3139,15 @@ function actualizarEstadisticas() {
 //======================================================
 
 function renderTrips() {
+
     const table = document.getElementById("tripTable");
 
     if (!table) return;
 
-    table.innerHTML = "";
+    // Limpiar el historial anterior.
+    table.replaceChildren();
 
-    // Copiamos el arreglo para no modificar el historial original.
+    // Copiar el arreglo para no modificar el historial original.
     let viajesMostrar = [...trips];
 
     // Aplicar búsqueda.
@@ -2884,6 +3174,7 @@ function renderTrips() {
     const orden = document.getElementById("ordenViajes")?.value;
 
     switch (orden) {
+
         case "recientes":
             viajesMostrar.sort(
                 (a, b) => new Date(b.inicio) - new Date(a.inicio)
@@ -2897,35 +3188,60 @@ function renderTrips() {
             break;
 
         case "kmMayor":
-            viajesMostrar.sort((a, b) => b.km - a.km);
+            viajesMostrar.sort(
+                (a, b) => Number(b.km) - Number(a.km)
+            );
             break;
 
         case "kmMenor":
-            viajesMostrar.sort((a, b) => a.km - b.km);
+            viajesMostrar.sort(
+                (a, b) => Number(a.km) - Number(b.km)
+            );
             break;
     }
 
+    // Mostrar mensaje si no hay viajes.
     if (viajesMostrar.length === 0) {
-        table.innerHTML = `
-            <tr>
-                <td colspan="5" class="text-center text-muted">
-                    No hay viajes registrados.
-                </td>
-            </tr>
-        `;
+
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+
+        celda.colSpan = 5;
+        celda.className = "text-center text-muted";
+        celda.textContent = "No hay viajes registrados.";
+
+        fila.appendChild(celda);
+        table.appendChild(fila);
+
         return;
     }
 
+    // Crear las filas y celdas de forma segura.
     viajesMostrar.forEach(viaje => {
-        table.innerHTML += `
-            <tr>
-                <td>${viaje.id}</td>
-                <td>${viaje.fecha}</td>
-                <td>${viaje.origen}</td>
-                <td>${viaje.destino}</td>
-                <td>${viaje.km.toFixed(1)} km</td>
-            </tr>
-        `;
+
+        const fila = document.createElement("tr");
+
+        const kilometros = Number(viaje.km);
+
+        const valores = [
+            viaje.id,
+            viaje.fecha,
+            viaje.origen,
+            viaje.destino,
+            Number.isFinite(kilometros)
+                ? `${kilometros.toFixed(1)} km`
+                : "No disponible"
+        ];
+
+        valores.forEach(valor => {
+
+            const celda = document.createElement("td");
+            celda.textContent = valor ?? "";
+
+            fila.appendChild(celda);
+        });
+
+        table.appendChild(fila);
     });
 }
 
