@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    
 
 </head>
 
@@ -22,42 +23,191 @@
 
     <div id="adminContenido" style="display: none;">
 
-        <!-- NAVBAR -->
-        <nav class="navbar navbar-expand-lg navbar-dark admin-navbar shadow-sm">
 
-            <div class="container">
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark admin-navbar shadow-sm">
 
-                <a class="navbar-brand fw-bold" href="admin.html">
-                    <i class="bi bi-bicycle me-2"></i>
-                    P&L BIKE
-                </a>
+    <div class="container">
 
-                <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
 
-                    <span class="text-white d-none d-md-inline">
-                        <i class="bi bi-person-circle me-1"></i>
-                        Administrador
-                    </span>
+            <!-- BOTÓN MENÚ HAMBURGUESA -->
+            <button
+                class="btn btn-outline-light"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#adminMenu"
+                aria-controls="adminMenu"
+                aria-label="Abrir menú de administración">
 
-                    <button
-                        class="btn btn-outline-light btn-sm"
-                        type="button"
-                        onclick="cerrarSesion()">
+                <i class="bi bi-list fs-4"></i>
 
-                        <i class="bi bi-box-arrow-right me-1"></i>
-                        Cerrar sesión
+            </button>
 
-                    </button>
+            <a class="navbar-brand fw-bold mb-0" href="admin.html">
+                <i class="bi bi-bicycle me-2"></i>
+                P&L BIKE
+            </a>
 
-                </div>
+        </div>
 
-            </div>
+        <div class="d-flex align-items-center gap-3">
 
-        </nav>
+            <span class="text-white d-none d-md-inline">
+                <i class="bi bi-person-circle me-1"></i>
+                Administrador
+            </span>
+
+            <button
+                class="btn btn-outline-light btn-sm"
+                type="button"
+                onclick="cerrarSesion()">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+                Cerrar sesión
+
+            </button>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- MENÚ LATERAL DE ADMINISTRACIÓN -->
+<div
+    class="offcanvas offcanvas-start"
+    tabindex="-1"
+    id="adminMenu"
+    aria-labelledby="adminMenuLabel">
+
+    <div class="offcanvas-header admin-navbar text-white">
+
+        <h5 class="offcanvas-title fw-bold" id="adminMenuLabel">
+            <i class="bi bi-bicycle me-2"></i>
+            Administración
+        </h5>
+
+        <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="offcanvas"
+            aria-label="Cerrar menú">
+        </button>
+
+    </div>
+
+    <div class="offcanvas-body p-3">
+
+        <p class="text-muted small fw-bold mb-3">
+            MENÚ PRINCIPAL
+        </p>
+
+        <div class="d-grid gap-2">
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="resumen"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-speedometer2 me-2"></i>
+                Resumen general
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="reportes"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-tools me-2"></i>
+                Reportes de bicicletas
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="encuestas"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-clipboard-check me-2"></i>
+                Encuestas
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="usuarios"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-people me-2"></i>
+                Usuarios
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="membresias"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-credit-card me-2"></i>
+                Membresías
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="bicicletas"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-bicycle me-2"></i>
+                Bicicletas
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="estaciones"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-geo-alt me-2"></i>
+                Estaciones
+
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-light text-start"
+                data-admin-section="viajes"
+                data-bs-dismiss="offcanvas">
+
+                <i class="bi bi-map me-2"></i>
+                Historial de viajes
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 
 
         <!-- CONTENIDO PRINCIPAL -->
         <main class="container py-4 py-md-5">
+
+            <!-- SECCIÓN: RESUMEN GENERAL -->
+            <section id="seccionResumen" data-admin-view="resumen">
 
             <!-- BIENVENIDA -->
             <section class="admin-hero shadow-sm p-4 p-md-5 mb-4">
@@ -219,7 +369,7 @@
                         <i class="bi bi-clipboard-check"></i>
                     </div>
                 
-                    <h3 class="fw-bold mb-1" id="totalEncuestasAdmin">
+                    <h3 class="fw-bold mb-1" id="totalEncuestasRespondidasResumenAdmin">
                         —
                     </h3>
                 
@@ -343,9 +493,1299 @@
 
             </section>
 
-        </main>        
+    </section>
+
+
+    <!-- SECCIÓN: REPORTES -->
+    <section
+        id="seccionReportes"
+        data-admin-view="reportes"
+        class="d-none"
+        style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+        <div class="mx-auto" style="max-width: 1050px;">
+
+            <h4 class="fw-bold mb-4">
+                <i class="bi bi-tools me-2"></i>
+                Reportes de bicicletas
+            </h4>
+
+            <div id="contenidoReportesAdmin"></div>
+
+        </div>
+
+    </section>
+
+
+
+
+<!-- SECCIÓN: ENCUESTAS -->
+<section
+    id="seccionEncuestas"
+    data-admin-view="encuestas"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+        <h4 class="fw-bold mb-4">
+            <i class="bi bi-clipboard-check me-2"></i>
+            Encuestas de satisfacción
+        </h4>
+
+        <div id="contenidoEncuestasAdmin">
+
+            <!-- Indicadores de encuestas -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-6 col-lg">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Total recibidas</p>
+                            <h3 id="totalEncuestasAdmin" class="mb-0">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Respondidas</p>
+                            <h3 id="encuestasRespondidasAdmin" class="mb-0 text-success">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Pendientes</p>
+                            <h3 id="encuestasPendientesAdmin" class="mb-0 text-warning">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Promedio general</p>
+                            <h3 id="promedioEncuestasAdmin" class="mb-0">0,00/5</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Tasa de respuesta</p>
+                            <h3 id="tasaRespuestaEncuestasAdmin" class="mb-0">0%</h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Listado de encuestas -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <div class="d-flex flex-column flex-md-row
+                                justify-content-between align-items-md-center
+                                gap-3 mb-3">
+
+                        <div>
+                            <h5 class="mb-1">Listado de encuestas</h5>
+                            <p class="text-muted mb-0">
+                                Consultá las respuestas y el estado de cada encuesta.
+                            </p>
+                        </div>
+
+                        <div style="min-width: 200px;">
+                            <label for="filtroEstadoEncuestasAdmin"
+                                   class="form-label mb-1">
+                                Filtrar por estado
+                            </label>
+
+                            <select id="filtroEstadoEncuestasAdmin"
+                                    class="form-select">
+                                <option value="todas">Todas</option>
+                                <option value="pendiente">Pendientes</option>
+                                <option value="respondida">Respondidas</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div id="mensajeEncuestasAdmin"
+                         class="text-muted text-center py-4">
+                        Cargando encuestas...
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tablaEncuestasAdmin"
+                               class="table table-hover align-middle d-none">
+
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Viaje</th>
+                                    <th>Bicicleta</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="cuerpoEncuestasAdmin"></tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
 
     </div>
+
+    <!-- Modal de detalle de encuesta -->
+    <div class="modal fade"
+         id="modalDetalleEncuestaAdmin"
+         tabindex="-1"
+         aria-labelledby="tituloDetalleEncuestaAdmin"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloDetalleEncuestaAdmin">
+                        Detalle de encuesta
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="contenidoDetalleEncuestaAdmin"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- SECCIÓN: USUARIOS -->
+<section
+    id="seccionUsuarios"
+    data-admin-view="usuarios"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+        <h4 class="fw-bold mb-4">
+            <i class="bi bi-people me-2"></i>
+            Usuarios registrados
+        </h4>
+
+        <!-- INDICADORES -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Total de perfiles</p>
+                        <h3 class="fw-bold mb-0" id="totalPerfilesAdmin">—</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Administradores</p>
+                        <h3 class="fw-bold mb-0" id="totalAdministradoresUsuariosAdmin">—</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Usuarios comunes</p>
+                        <h3 class="fw-bold mb-0" id="totalUsuariosComunesListadoAdmin">—</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTRO -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <label for="filtroRolUsuariosAdmin" class="form-label fw-semibold">
+                    Filtrar por rol
+                </label>
+
+                <select id="filtroRolUsuariosAdmin" class="form-select">
+                    <option value="todos">Todos los usuarios</option>
+                    <option value="admin">Administradores</option>
+                    <option value="usuario">Usuarios comunes</option>
+                </select>
+
+            </div>
+        </div>
+
+        <!-- MENSAJE -->
+        <div id="mensajeUsuariosAdmin" class="alert alert-info d-none"></div>
+
+        <!-- TABLA -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table id="tablaUsuariosAdmin" class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Rol</th>
+                                <th>Membresía</th>
+                                <th>Fecha de registro</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoUsuariosAdmin"></tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MODAL: DETALLE DE USUARIO -->
+<div class="modal fade" id="modalDetalleUsuarioAdmin" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Detalle del usuario
+                </h5>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body" id="contenidoDetalleUsuarioAdmin">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SECCIÓN: MEMBRESÍAS -->
+<section
+    id="seccionMembresias"
+    data-admin-view="membresias"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+        <div class="mb-4">
+            <h2 class="h3 mb-1">Gestión de membresías</h2>
+            <p class="text-muted mb-0">
+                Consulta y seguimiento de las membresías de los usuarios.
+            </p>
+        </div>
+
+        <!-- INDICADORES -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Total membresías</p>
+                        <h3 class="mb-0" id="totalMembresiasAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Activas</p>
+                        <h3 class="mb-0 text-success" id="membresiasActivasAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Pendientes</p>
+                        <h3 class="mb-0 text-warning" id="membresiasPendientesAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Vencidas</p>
+                        <h3 class="mb-0 text-secondary" id="membresiasVencidasAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Canceladas</p>
+                        <h3 class="mb-0 text-danger" id="membresiasCanceladasAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTROS -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+                        <label for="filtroEstadoMembresiasAdmin" class="form-label">
+                            Filtrar por estado
+                        </label>
+
+                        <select class="form-select" id="filtroEstadoMembresiasAdmin">
+                            <option value="todos">Todos los estados</option>
+                            <option value="activa">Activas</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="vencida">Vencidas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="filtroPlanMembresiasAdmin" class="form-label">
+                            Filtrar por plan
+                        </label>
+
+                        <select class="form-select" id="filtroPlanMembresiasAdmin">
+                            <option value="todos">Todos los planes</option>
+                            <option value="quincenal">Quincenal</option>
+                            <option value="mensual">Mensual</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <h5 class="mb-3">Listado de membresías</h5>
+
+                <div id="mensajeMembresiasAdmin"
+                    class="alert alert-info d-none"
+                    role="status">
+                </div>
+
+                <div class="table-responsive d-none" id="tablaMembresiasAdmin">
+
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Plan</th>
+                                <th>Estado</th>
+                                <th>Fecha de inicio</th>
+                                <th>Vencimiento</th>
+                                <th>Vigencia</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoMembresiasAdmin"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL DETALLE -->
+    <div class="modal fade"
+        id="modalDetalleMembresiaAdmin"
+        tabindex="-1"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalle de membresía</h5>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <div class="modal-body" id="contenidoDetalleMembresiaAdmin">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SECCIÓN: BICICLETAS -->
+<section
+    id="seccionBicicletas"
+    data-admin-view="bicicletas"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+
+    <!-- TÍTULO -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-bicycle me-2"></i>
+            Gestión de bicicletas
+        </h4>
+        <p class="text-muted mb-0">
+            Consulta el estado y la ubicación de las bicicletas del sistema.
+        </p>
+    </div>
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted small mb-1">Total bicicletas</p>
+                            <h3 class="fw-bold mb-0" id="totalBicicletasListadoAdmin">0</h3>
+                        </div>
+                        <i class="bi bi-bicycle fs-2 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted small mb-1">Disponibles</p>
+                            <h3 class="fw-bold text-success mb-0" id="bicicletasDisponiblesListadoAdmin">0</h3>
+                        </div>
+                        <i class="bi bi-check-circle fs-2 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted small mb-1">Alquiladas</p>
+                            <h3 class="fw-bold text-info mb-0" id="bicicletasAlquiladasListadoAdmin">0</h3>
+                        </div>
+                        <i class="bi bi-person-biking fs-2 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted small mb-1">En mantenimiento</p>
+                            <h3 class="fw-bold text-warning mb-0" id="bicicletasMantenimientoListadoAdmin">0</h3>
+                        </div>
+                        <i class="bi bi-tools fs-2 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label for="filtroEstadoBicicletasAdmin" class="form-label fw-semibold">
+                        Estado
+                    </label>
+                    <select id="filtroEstadoBicicletasAdmin" class="form-select">
+                        <option value="todos">Todos los estados</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="alquilada">Alquilada</option>
+                        <option value="mantenimiento">En mantenimiento</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="filtroEstacionBicicletasAdmin" class="form-label fw-semibold">
+                        Estación
+                    </label>
+                    <select id="filtroEstacionBicicletasAdmin" class="form-select">
+                        <option value="todas">Todas las estaciones</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MENSAJE -->
+    <div id="mensajeBicicletasAdmin" class="alert alert-info d-none" role="status">
+    </div>
+
+    <!-- TABLA -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Listado de bicicletas</h5>
+                <span class="text-muted small" id="cantidadBicicletasListadoAdmin">
+                    0 registros
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 d-none"
+                       id="tablaBicicletasAdmin">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Estado</th>
+                            <th>Estación</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cuerpoBicicletasAdmin">
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL DETALLE DE BICICLETA -->
+<div class="modal fade" id="modalDetalleBicicletaAdmin"
+     tabindex="-1" aria-labelledby="tituloDetalleBicicletaAdmin"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="tituloDetalleBicicletaAdmin">
+                    <i class="bi bi-bicycle me-2"></i>
+                    Detalle de bicicleta
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body" id="contenidoDetalleBicicletaAdmin">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    </section>
+
+
+
+<!-- SECCIÓN: ESTACIONES -->
+<section
+    id="seccionEstaciones"
+    data-admin-view="estaciones"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+        <!-- TÍTULO -->
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">
+                <i class="bi bi-geo-alt me-2"></i>
+                Gestión de estaciones
+            </h4>
+            <p class="text-muted mb-0">
+                Consulta el estado, la capacidad y la distribución
+                de bicicletas en las estaciones del sistema.
+            </p>
+        </div>
+
+        <!-- INDICADORES -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Total de estaciones</p>
+                        <h3 class="fw-bold mb-0" id="totalEstacionesListadoAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Activas</p>
+                        <h3 class="fw-bold text-success mb-0" id="estacionesActivasListadoAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Bicicletas disponibles</p>
+                        <h3 class="fw-bold text-primary mb-0" id="bicicletasDisponiblesEstacionesAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Capacidad total</p>
+                        <h3 class="fw-bold mb-0" id="capacidadTotalEstacionesAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTRO -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+
+                <label for="filtroEstadoEstacionesAdmin"
+                       class="form-label fw-semibold">
+                    Estado de la estación
+                </label>
+
+                <select id="filtroEstadoEstacionesAdmin" class="form-select">
+                    <option value="todas">Todas las estaciones</option>
+                    <option value="activas">Activas</option>
+                    <option value="inactivas">Inactivas</option>
+                </select>
+
+            </div>
+        </div>
+
+        <!-- MENSAJE -->
+        <div id="mensajeEstacionesAdmin"
+             class="alert alert-info d-none"
+             role="status">
+        </div>
+
+        <!-- TABLA -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Listado de estaciones</h5>
+                    <span class="text-muted small" id="cantidadEstacionesListadoAdmin">
+                        0 registros
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="tablaEstacionesAdmin"
+                           class="table table-hover align-middle mb-0 d-none">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Estación</th>
+                                <th>Estado</th>
+                                <th>Disponibles</th>
+                                <th>Capacidad</th>
+                                <th>Ocupación</th>
+                                <th class="text-center">Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoEstacionesAdmin"></tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MODAL DETALLE DE ESTACIÓN -->
+<div class="modal fade"
+     id="modalDetalleEstacionAdmin"
+     tabindex="-1"
+     aria-labelledby="tituloDetalleEstacionAdmin"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="tituloDetalleEstacionAdmin">
+                    <i class="bi bi-geo-alt me-2"></i>
+                    Detalle de estación
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body" id="contenidoDetalleEstacionAdmin">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- SECCIÓN: HISTORIAL DE VIAJES -->
+<section
+    id="seccionViajes"
+    data-admin-view="viajes"
+    class="d-none"
+    style="margin-top: -2rem; padding-bottom: 4.5rem;">
+
+    <div class="mx-auto" style="max-width: 1050px;">
+
+        <!-- TÍTULO -->
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">
+                <i class="bi bi-map me-2"></i>
+                Historial de viajes
+            </h4>
+            <p class="text-muted mb-0">
+                Consulta y seguimiento de los viajes realizados por los usuarios.
+            </p>
+        </div>
+
+        <!-- INDICADORES -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Total de viajes</p>
+                        <h3 class="fw-bold mb-0" id="totalViajesAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Viajes finalizados</p>
+                        <h3 class="fw-bold text-success mb-0" id="viajesFinalizadosAdmin">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Kilómetros recorridos</p>
+                        <h3 class="fw-bold mb-0" id="kilometrosViajesAdmin">0 km</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">Tiempo acumulado</p>
+                        <h3 class="fw-bold mb-0" id="duracionTotalViajesAdmin">0 h</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTROS -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-funnel me-2"></i>
+                    Filtros de búsqueda
+                </h5>
+
+                <div class="row g-3">
+
+                    
+
+                    <div class="col-md-6">
+                        <label for="filtroUsuarioViajesAdmin" class="form-label fw-semibold">
+                            Usuario
+                        </label>
+                    
+                        <select id="filtroUsuarioViajesAdmin" class="form-select">
+                            <option value="todos">Todos los usuarios</option>
+                        </select>
+                    </div>
+                    
+
+                    <div class="col-md-6">
+                        <label for="filtroEstadoViajesAdmin"
+                               class="form-label fw-semibold">
+                            Estado
+                        </label>
+                    
+                        <select id="filtroEstadoViajesAdmin" class="form-select">
+                            <option value="todos">Todos los estados</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="filtroPlanViajesAdmin"
+                               class="form-label fw-semibold">
+                            Plan
+                        </label>
+
+                        <select id="filtroPlanViajesAdmin"
+                                class="form-select">
+                            <option value="todos">Todos los planes</option>
+                            <option value="quincenal">Quincenal</option>
+                            <option value="mensual">Mensual</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="fechaDesdeViajesAdmin"
+                               class="form-label fw-semibold">
+                            Desde
+                        </label>
+
+                        <input type="date"
+                               id="fechaDesdeViajesAdmin"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="fechaHastaViajesAdmin"
+                               class="form-label fw-semibold">
+                            Hasta
+                        </label>
+
+                        <input type="date"
+                               id="fechaHastaViajesAdmin"
+                               class="form-control">
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="button"
+                            id="btnLimpiarFiltrosViajesAdmin"
+                            class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Limpiar filtros
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- MENSAJE -->
+        <div id="mensajeViajesAdmin"
+             class="alert alert-info d-none"
+             role="status">
+        </div>
+
+        <!-- TABLA -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+
+                <div class="d-flex flex-column flex-md-row
+                            justify-content-between align-items-md-center
+                            gap-2 mb-3">
+
+                    <h5 class="fw-bold mb-0">
+                        Listado de viajes
+                    </h5>
+
+                    <span class="text-muted small"
+                          id="cantidadViajesAdmin">
+                        0 registros
+                    </span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table id="tablaViajesAdmin"
+                           class="table table-hover align-middle mb-0 d-none">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Bicicleta</th>
+                                <th>Origen</th>
+                                <th>Destino</th>
+                                <th>Inicio</th>
+                                <th>Duración</th>
+                                <th>Distancia</th>
+                                <th>Plan</th>
+                                <th class="text-center">Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cuerpoViajesAdmin"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MODAL: DETALLE DE VIAJE -->
+<div class="modal fade"
+     id="modalDetalleViajeAdmin"
+     tabindex="-1"
+     aria-labelledby="tituloDetalleViajeAdmin"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold"
+                    id="tituloDetalleViajeAdmin">
+                    <i class="bi bi-map me-2"></i>
+                    Detalle del viaje
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+
+            </div>
+
+            <div class="modal-body"
+                 id="contenidoDetalleViajeAdmin">
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MODAL GESTIÓN DE REPORTES -->
+<div
+    class="modal fade"
+    id="modalGestionReporteAdmin"
+    tabindex="-1"
+    aria-labelledby="tituloGestionReporteAdmin"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title fw-bold"
+                    id="tituloGestionReporteAdmin">
+
+                    Gestionar reporte
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p
+                    id="mensajeGestionReporteAdmin"
+                    class="text-muted">
+                </p>
+
+                <div
+                    id="grupoEstacionReporteAdmin"
+                    class="mb-3">
+
+                    <label
+                        for="estacionDestinoReporteAdmin"
+                        class="form-label fw-semibold">
+
+                        Estación donde quedará la bicicleta
+
+                    </label>
+
+                    <select
+                        id="estacionDestinoReporteAdmin"
+                        class="form-select">
+
+                        <option value="">
+                            Seleccioná una estación
+                        </option>
+
+                    </select>
+
+                    <small class="text-muted">
+                        Solo se muestran estaciones activas con capacidad.
+                    </small>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label
+                        for="observacionesReporteAdmin"
+                        class="form-label fw-semibold">
+
+                        Observaciones administrativas
+
+                    </label>
+
+                    <textarea
+                        id="observacionesReporteAdmin"
+                        class="form-control"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Detalle de la reparación o decisión tomada...">
+                    </textarea>
+
+                </div>
+
+                <div
+                    id="errorGestionReporteAdmin"
+                    class="alert alert-danger d-none mb-0">
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-success"
+                    id="btnConfirmarGestionReporteAdmin"
+                    onclick="confirmarGestionReporteAdmin()">
+
+                    Confirmar gestión
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL RESULTADO DE GESTIÓN -->
+<div
+    class="modal fade"
+    id="modalResultadoGestionReporte"
+    tabindex="-1"
+    aria-labelledby="tituloResultadoGestionReporte"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title fw-bold"
+                    id="tituloResultadoGestionReporte">
+
+                    Gestión realizada
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center py-4">
+
+                <i
+                    class="bi bi-check-circle-fill text-success"
+                    style="font-size: 3rem;">
+                </i>
+
+                <p
+                    id="mensajeResultadoGestionReporte"
+                    class="mt-3 mb-0">
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-success"
+                    data-bs-dismiss="modal">
+
+                    Aceptar
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 
     <!-- MODAL CERRAR SESIÓN -->
