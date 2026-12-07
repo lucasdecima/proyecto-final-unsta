@@ -1,0 +1,112 @@
+
+<!-- P&L BIKE - Chatbot -->
+
+<div id="plbike-chatbot">
+
+    <!-- Botón flotante -->
+    <button
+        type="button"
+        id="chatbot-toggle"
+        class="chatbot-toggle"
+        aria-label="Abrir asistente virtual"
+        aria-expanded="false"
+    >
+        <span class="chatbot-toggle-icon">💬</span>
+    </button>
+
+    <!-- Ventana del chatbot -->
+    <section
+        id="chatbot-window"
+        class="chatbot-window"
+        role="dialog"
+        aria-label="Asistente virtual P&L BIKE"
+        aria-hidden="true"
+    >
+
+        <!-- Encabezado -->
+        <header class="chatbot-header">
+
+            <div class="chatbot-header-info">
+                <div class="chatbot-avatar">🚲</div>
+
+                <div>
+                    <h2>Asistente P&L BIKE</h2>
+                    <span class="chatbot-status">
+                        <span class="chatbot-status-dot"></span>
+                        En línea
+                    </span>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="chatbot-close"
+                class="chatbot-close"
+                aria-label="Cerrar asistente"
+            >
+                ×
+            </button>
+
+        </header>
+
+        <!-- Mensajes -->
+        <div
+            id="chatbot-messages"
+            class="chatbot-messages"
+            aria-live="polite"
+            aria-label="Conversación"
+        >
+            <div class="chatbot-message chatbot-message-bot">
+                <div class="chatbot-message-content">
+                    ¡Hola! 👋 Soy el asistente virtual de P&L BIKE.
+
+                    Puedo ayudarte con información sobre nuestras
+                    membresías, alquileres, estaciones y bicicletas.
+
+                    ¿En qué puedo ayudarte?
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicador de escritura -->
+        <div
+            id="chatbot-typing"
+            class="chatbot-typing"
+            hidden
+        >
+            El asistente está escribiendo...
+        </div>
+
+        <!-- Formulario de envío -->
+        <form id="chatbot-form" class="chatbot-form">
+
+            <label for="chatbot-input" class="visually-hidden">
+                Escribí tu consulta
+            </label>
+
+            <input
+                type="text"
+                id="chatbot-input"
+                placeholder="Escribí tu consulta..."
+                maxlength="1200"
+                autocomplete="off"
+                required
+            >
+
+            <button
+                type="submit"
+                id="chatbot-send"
+                aria-label="Enviar mensaje"
+            >
+                ➤
+            </button>
+
+        </form>
+
+        <footer class="chatbot-footer">
+            Asistente virtual de P&L BIKE
+        </footer>
+
+    </section>
+
+</div>

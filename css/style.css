@@ -1168,3 +1168,234 @@ footer .text-center small {
 
 }
 
+
+
+
+
+/* =========================================
+   CHATBOT P&L BIKE
+========================================= */
+
+#plbike-chatbot {
+    font-family: Arial, sans-serif;
+}
+
+/* Botón flotante */
+
+.chatbot-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 50%;
+    background: #e08a11;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    z-index: 1050;
+}
+
+/* Ventana */
+
+.chatbot-window {
+    display: none;
+    position: fixed;
+    right: 24px;
+    bottom: 100px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 500px;
+    max-height: calc(100vh - 130px);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, .22);
+    overflow: hidden;
+    z-index: 1051;
+    flex-direction: column;
+}
+
+.chatbot-window.chatbot-open {
+    display: flex;
+}
+
+/* Encabezado */
+
+.chatbot-header {
+    background: #e08a11;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chatbot-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chatbot-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.chatbot-header h2 {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 4px;
+}
+
+.chatbot-status {
+    font-size: 12px;
+}
+
+.chatbot-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #36c875;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.chatbot-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* Área de conversación */
+
+.chatbot-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #f7f7f7;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chatbot-message {
+    display: flex;
+    max-width: 90%;
+}
+
+.chatbot-message-bot {
+    align-self: flex-start;
+}
+
+.chatbot-message-user {
+    align-self: flex-end;
+}
+
+.chatbot-message-content {
+    padding: 11px 14px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chatbot-message-bot .chatbot-message-content {
+    background: white;
+    color: #333;
+    border: 1px solid #e5e5e5;
+}
+
+.chatbot-message-user .chatbot-message-content {
+    background: #e08a11;
+    color: white;
+}
+
+/* Indicador de escritura */
+
+.chatbot-typing {
+    padding: 6px 16px;
+    color: #777;
+    font-size: 12px;
+    background: white;
+}
+
+/* Formulario */
+
+.chatbot-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #eee;
+    background: white;
+}
+
+.chatbot-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    font-size: 14px;
+}
+
+.chatbot-form input:focus {
+    border-color: #e08a11;
+}
+
+.chatbot-form button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #e08a11;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.chatbot-form button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Pie */
+
+.chatbot-footer {
+    padding: 8px;
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+    background: white;
+    border-top: 1px solid #eee;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+
+    .chatbot-toggle {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .chatbot-window {
+        right: 8px;
+        bottom: 88px;
+        width: calc(100vw - 16px);
+        height: min(500px, calc(100dvh - 110px));
+        max-height: calc(100dvh - 110px);
+    }
+
+}
