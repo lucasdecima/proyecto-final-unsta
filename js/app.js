@@ -1194,7 +1194,8 @@ function actualizarResumenAlquiler() {
 // FUNCIONES DE NAVEGACIÓN
 //======================================================
 
-function showSection(sectionId) {
+
+async function showSection(sectionId) {
 
     document
         .getElementById("home")
@@ -1211,6 +1212,27 @@ function showSection(sectionId) {
     document
         .getElementById(sectionId)
         .classList.remove("d-none");
+
+    // Actualizar el historial al ingresar a la sección Viajes.
+    if (sectionId === "viajes") {
+
+        try {
+
+            await cargarHistorialDesdeSupabase();
+
+            renderTrips();
+
+            actualizarEstadisticas();
+
+        } catch (error) {
+
+            console.error(
+                "Error al actualizar el historial de viajes:",
+                error
+            );
+
+        }
+    }
 }
 
 //======================================================
@@ -2179,8 +2201,16 @@ async function finalizarViaje() {
         // Recargar el historial para incorporar el viaje recién finalizado.
         await cargarHistorialDesdeSupabase();
 
+        // Actualizar visualmente el historial y sus estadísticas.
+        renderTrips();
+        actualizarEstadisticas();
+
+        // Actualizar los cargos pendientes de penalización.
+        await cargarCargosPendientesDesdeSupabase();
+
         // Actualizar los indicadores de actividad.
         actualizarIndicadoresActividadHoy();
+
 
         await cargarEstacionesDesdeSupabase();
         actualizarSelectEstaciones();
