@@ -8,9 +8,10 @@
         type="button"
         id="chatbot-toggle"
         class="chatbot-toggle"
-        aria-label="Abrir asistente virtual"
+        aria-label="Chateá con Pili"
         aria-expanded="false"
     >
+        <span class="chatbot-toggle-label">¡Chateá con Pili! 👋</span>
         <span class="chatbot-toggle-icon">🤖</span>
     </button>
 
@@ -19,7 +20,7 @@
         id="chatbot-window"
         class="chatbot-window"
         role="dialog"
-        aria-label="Asistente virtual P&L BIKE"
+        aria-label="Chat con Pili, asistente virtual de P&L BIKE"
         aria-hidden="true"
     >
 
@@ -27,13 +28,13 @@
         <header class="chatbot-header">
 
             <div class="chatbot-header-info">
-                <div class="chatbot-avatar">🚲</div>
+                <div class="chatbot-avatar">🤖</div>
 
                 <div>
-                    <h2>Asistente P&L BIKE</h2>
+                    <h2>Pili</h2>
                     <span class="chatbot-status">
                         <span class="chatbot-status-dot"></span>
-                        En línea
+                        Asistente virtual
                     </span>
                 </div>
             </div>
@@ -42,7 +43,7 @@
                 type="button"
                 id="chatbot-close"
                 class="chatbot-close"
-                aria-label="Cerrar asistente"
+                aria-label="Cerrar chat"
             >
                 ×
             </button>
@@ -54,12 +55,15 @@
             id="chatbot-messages"
             class="chatbot-messages"
             aria-live="polite"
-            aria-label="Conversación"
+            aria-label="Conversación con Pili"
         >
             <div class="chatbot-message chatbot-message-bot">
-                <div class="chatbot-message-content">¡Hola! 👋 Soy el asistente virtual de P&L BIKE.
-                Puedo ayudarte con información sobre nuestras membresías, alquileres estaciones y bicicletas.
-                ¿En qué puedo ayudarte?
+                <div class="chatbot-message-content">
+                    ¡Hola! 👋 Soy Pili, tu asistente virtual de P&L BIKE.
+
+                    Puedo ayudarte con información sobre nuestras membresías, alquileres, estaciones y bicicletas.
+
+                    ¿En qué puedo ayudarte?
                 </div>
             </div>
         </div>
@@ -70,20 +74,20 @@
             class="chatbot-typing"
             hidden
         >
-            El asistente está escribiendo...
+            Pili está escribiendo...
         </div>
 
         <!-- Formulario de envío -->
         <form id="chatbot-form" class="chatbot-form">
 
             <label for="chatbot-input" class="visually-hidden">
-                Escribí tu consulta
+                Escribile a Pili
             </label>
 
             <input
                 type="text"
                 id="chatbot-input"
-                placeholder="Escribí tu consulta..."
+                placeholder="Escribile a Pili..."
                 maxlength="1200"
                 autocomplete="off"
                 required
@@ -94,13 +98,13 @@
                 id="chatbot-send"
                 aria-label="Enviar mensaje"
             >
-                ➤
+                <span class="chatbot-send-icon">➤</span>
             </button>
 
         </form>
 
         <footer class="chatbot-footer">
-            Asistente virtual de P&L BIKE
+            Pili · Asistente virtual de P&L BIKE
         </footer>
 
     </section>
