@@ -1172,35 +1172,17 @@ footer .text-center small {
 
 
 
-/* =========================================
-   CHATBOT P&L BIKE
-========================================= */
+/* ========================================
+   CHATBOT P&L BIKE - PILI
+======================================== */
 
 #plbike-chatbot {
-    font-family: Arial, sans-serif;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-/* Botón flotante */
+/* Ventana principal */
 
-.chatbot-toggle {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 62px;
-    height: 62px;
-    border: none;
-    border-radius: 50%;
-    background: #e08a11;
-    color: white;
-    font-size: 27px;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
-    z-index: 1050;
-}
-
-/* Ventana */
-
-.chatbot-window {
+#plbike-chatbot .chatbot-window {
     display: none;
     position: fixed;
     right: 24px;
@@ -1209,629 +1191,82 @@ footer .text-center small {
     max-width: calc(100vw - 32px);
     height: 500px;
     max-height: calc(100vh - 130px);
-    background: white;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
     border-radius: 16px;
     box-shadow: 0 5px 25px rgba(0, 0, 0, .22);
-    overflow: hidden;
     z-index: 1051;
-    flex-direction: column;
 }
 
-.chatbot-window.chatbot-open {
+#plbike-chatbot .chatbot-window.chatbot-open {
     display: flex;
 }
 
 /* Encabezado */
 
-.chatbot-header {
-    background: #e08a11;
-    color: white;
-    padding: 16px;
+#plbike-chatbot .chatbot-header {
     display: flex;
-    justify-content: space-between;
+    flex-shrink: 0;
     align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    color: #fff;
+    background: var(--pl-amber);
 }
 
-.chatbot-header-info {
+#plbike-chatbot .chatbot-header-info {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.chatbot-avatar {
+#plbike-chatbot .chatbot-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: #fff;
     font-size: 23px;
 }
 
-.chatbot-header h2 {
-    font-size: 16px;
-    font-weight: bold;
-    margin: 0 0 4px;
-}
-
-.chatbot-status {
-    font-size: 12px;
-}
-
-.chatbot-status-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: #36c875;
-    border-radius: 50%;
-    margin-right: 4px;
-}
-
-.chatbot-close {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 28px;
-    cursor: pointer;
-}
-
-/* Área de conversación */
-
-.chatbot-messages {
-    flex: 1;
-    padding: 16px;
-    overflow-y: auto;
-    background: #f7f7f7;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.chatbot-message {
-    display: flex;
-    max-width: 90%;
-}
-
-.chatbot-message-bot {
-    align-self: flex-start;
-}
-
-.chatbot-message-user {
-    align-self: flex-end;
-}
-
-.chatbot-message-content {
-    width: 100%;
-    padding: 13px 15px;
-    border-radius: 13px;
-    font-size: 14px;
-    line-height: 1.6;
-    font-weight: 400;
-    text-align: left !important;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.chatbot-message-bot .chatbot-message-content {
-    background: white;
-    color: #333;
-    border: 1px solid #e5e5e5;
-}
-
-.chatbot-message-user .chatbot-message-content {
-    background: #e08a11;
-    color: white;
-}
-
-/* Indicador de escritura */
-
-.chatbot-typing {
-    padding: 6px 16px;
-    color: #777;
-    font-size: 12px;
-    background: white;
-}
-
-/* Formulario */
-
-.chatbot-form {
-    display: flex;
-    gap: 8px;
-    padding: 12px;
-    border-top: 1px solid #eee;
-    background: white;
-}
-
-.chatbot-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 11px;
-    border: 1px solid #ddd;
-    border-radius: 20px;
-    outline: none;
-    font-size: 14px;
-}
-
-.chatbot-form input:focus {
-    border-color: #e08a11;
-}
-
-.chatbot-form button {
-    width: 42px;
-    height: 42px;
-    border: none;
-    border-radius: 50%;
-    background: #e08a11;
-    color: white;
-    cursor: pointer;
-    font-size: 18px;
-}
-
-.chatbot-form button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-/* Pie */
-
-.chatbot-footer {
-    padding: 8px;
-    text-align: center;
-    font-size: 11px;
-    color: #888;
-    background: white;
-    border-top: 1px solid #eee;
-}
-
-/* Responsive */
-
-@media (max-width: 480px) {
-
-    .chatbot-toggle {
-        right: 16px;
-        bottom: 16px;
-    }
-
-    .chatbot-window {
-        right: 8px;
-        bottom: 88px;
-        width: calc(100vw - 16px);
-        height: min(500px, calc(100dvh - 110px));
-        max-height: calc(100dvh - 110px);
-    }
-
-}
-
-/* ========================================
-   AJUSTES VISUALES CHATBOT
-======================================== */
-
-/* Botón flotante */
-.chatbot-toggle {
-    font-size: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.chatbot-toggle:hover {
-    transform: scale(1.06);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-}
-
-/* Icono del botón */
-.chatbot-toggle-icon {
-    line-height: 1;
-}
-
-/* Mensajes */
-.chatbot-message {
-    width: 90%;
-    max-width: 90%;
-}
-
-/* Footer exclusivo del chatbot */
-#plbike-chatbot .chatbot-footer {
-    margin: 0 !important;
-    padding: 6px 8px;
-    min-height: 0;
-    line-height: 1.2;
-    text-align: center;
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.75);
-    background-color: var(--pl-pine) !important;
-    border-top: none;
-}
-
-/* ========================================
-   TIPOGRAFÍA Y ALINEACIÓN DEL CHATBOT
-======================================== */
-
-#plbike-chatbot,
-#plbike-chatbot * {
-    font-family: "Segoe UI", Roboto, Arial, sans-serif !important;
-    text-align: left !important;
-}
-
-/* Mensajes del chatbot */
-#plbike-chatbot .chatbot-message-content {
-    text-align: left !important;
-    font-size: 14px;
-    line-height: 1.6;
-    font-weight: 400;
-}
-
-/* Encabezado */
 #plbike-chatbot .chatbot-header h2 {
-    font-size: 16px;
-    font-weight: 650;
-    letter-spacing: 0.2px;
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .2px;
 }
 
-/* Estado en línea */
 #plbike-chatbot .chatbot-status {
     font-size: 12px;
     font-weight: 400;
 }
 
-/* Indicador de escritura */
-#plbike-chatbot .chatbot-typing {
-    font-size: 12px;
-    text-align: left !important;
-}
-
-/* Campo de consulta */
-#plbike-chatbot .chatbot-form input {
-    font-family: inherit;
-    font-size: 14px;
-}
-
-/* Footer */
-#plbike-chatbot .chatbot-footer {
-    text-align: left !important;
-    padding-left: 14px;
-}
-
-/* Formato Markdown dentro de los mensajes */
-.chatbot-message-content p {
-    margin-bottom: 10px;
-}
-
-.chatbot-message-content p:last-child {
-    margin-bottom: 0;
-}
-
-.chatbot-message-content ul,
-.chatbot-message-content ol {
-    padding-left: 22px;
-    margin-bottom: 10px;
-}
-
-.chatbot-message-content strong {
-    font-weight: 700;
-}
-
-.chatbot-message-content li {
-    margin-bottom: 4px;
-}
-
-
-/* ========================================
-   IDENTIDAD VISUAL DE PILI
-======================================== */
-
-/* Botón flotante */
-#plbike-chatbot .chatbot-toggle {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    width: 62px;
-    height: 62px;
-    border: none;
+#plbike-chatbot .chatbot-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
     border-radius: 50%;
-    background: var(--pl-amber);
-    color: white;
-    font-size: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
-    transition: transform .2s ease, box-shadow .2s ease;
-    z-index: 1050;
+    background: #36c875;
 }
 
-#plbike-chatbot .chatbot-toggle:hover {
-    transform: scale(1.06);
-    background: var(--pl-amber-dark);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
-}
-
-/* Robot */
-#plbike-chatbot .chatbot-toggle-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-/* Etiqueta: Chateá con Pili */
-#plbike-chatbot .chatbot-toggle-label {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 12px);
-    white-space: nowrap;
-    background: #ffffff;
-    color: var(--pl-pine-dark);
-    padding: 9px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 700;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, .15);
-    pointer-events: none;
-    animation: aparecerEtiquetaPili .5s ease;
-}
-
-/* Animación de aparición */
-@keyframes aparecerEtiquetaPili {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Avatar del encabezado */
-#plbike-chatbot .chatbot-avatar {
-    flex-shrink: 0;
-}
-
-/* Nombre de Pili */
-#plbike-chatbot .chatbot-header h2 {
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 700;
-    margin: 0 0 4px;
-}
-
-/* Botón de enviar */
-#plbike-chatbot #chatbot-send {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    line-height: 1;
-}
-
-/* Triángulo de enviar */
-#plbike-chatbot .chatbot-send-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    line-height: 1;
-}
-
-/* Adaptación a celulares */
-@media (max-width: 480px) {
-
-    #plbike-chatbot .chatbot-toggle {
-        right: 16px;
-        bottom: 16px;
-    }
-
-    #plbike-chatbot .chatbot-toggle-label {
-        font-size: 12px;
-        padding: 8px 11px;
-    }
-
-}
-
-
-/* ========================================
-   PILI - PREGUNTAS PREDEFINIDAS
-======================================== */
-
-/* Contenedor de preguntas */
-#plbike-chatbot .chatbot-options {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-}
-
-/* Preguntas como texto, sin recuadros */
-#plbike-chatbot .chatbot-option {
-    display: block;
-    width: 100%;
-    padding: 5px 0;
-    margin: 0;
+#plbike-chatbot .chatbot-close {
     border: none;
-    border-radius: 0;
     background: transparent;
-    box-shadow: none;
-    color: var(--pl-pine-dark);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.5;
-    text-align: left;
-    white-space: normal;
+    color: #fff;
+    font-size: 28px;
     cursor: pointer;
 }
-
-/* Efecto al pasar el cursor */
-#plbike-chatbot .chatbot-option:hover {
-    background: transparent;
-    color: var(--pl-amber-dark);
-    text-decoration: underline;
-}
-
-/* Contacto por correo */
-#plbike-chatbot .chatbot-contact-option {
-    display: block;
-    margin-top: 8px;
-    color: var(--pl-pine);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-/* Evitar que las preguntas se compriman */
-#plbike-chatbot .chatbot-messages {
-    min-height: 0;
-    gap: 10px;
-}
-
-/* Mantener el mismo tamaño de letra en las respuestas */
-#plbike-chatbot .chatbot-message-content {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.5;
-}
-/* ========================================
-   CORRECCIÓN DE DISTRIBUCIÓN DEL CHAT PILI
-======================================== */
-
-#plbike-chatbot .chatbot-window {
-    display: none;
-    flex-direction: column;
-}
-
-#plbike-chatbot .chatbot-window.chatbot-open {
-    display: flex;
-}
-
-#plbike-chatbot .chatbot-header,
-#plbike-chatbot .chatbot-footer {
-    flex-shrink: 0;
-}
-
-/* Área de conversación */
-#plbike-chatbot .chatbot-messages {
-    flex: 1 1 0%;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Preguntas frecuentes */
-#plbike-chatbot .chatbot-options {
-    flex: 0 0 auto;
-    max-height: 180px;
-    overflow-y: auto;
-    padding: 8px 16px;
-    background: #f7f7f7;
-    border-top: 1px solid #e5e5e5;
-}
-
-
-
-/* ========================================
-   PILI - NUEVA DISTRIBUCIÓN DEL CHAT
-======================================== */
 
 /* Introducción */
+
 #plbike-chatbot .chatbot-intro {
     flex-shrink: 0;
-    padding: 10px 14px 6px;
-    background: #f7f7f7;
-}
-
-#plbike-chatbot .chatbot-intro p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 400;
-    color: #333;
-}
-
-/* Preguntas frecuentes */
-#plbike-chatbot .chatbot-options {
-    flex: 0 0 auto;
-    max-height: 145px;
-    overflow-y: auto;
-    padding: 5px 14px 8px;
-    margin: 0;
-    gap: 3px;
-    background: #f7f7f7;
-    border-bottom: 1px solid #e5e5e5;
-}
-
-#plbike-chatbot .chatbot-option {
-    width: 100%;
-    padding: 3px 0;
-    font-size: 12.5px;
-    line-height: 1.35;
-    font-weight: 400;
-}
-
-/* Contacto */
-#plbike-chatbot .chatbot-contact-option {
-    margin-top: 5px;
-    font-size: 12.5px;
-}
-
-/* Área de conversación */
-#plbike-chatbot .chatbot-messages {
-    flex: 1 1 0%;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 12px 14px;
-    gap: 9px;
-    background: #fff;
-}
-
-/* Mensajes */
-#plbike-chatbot .chatbot-message {
-    max-width: 95%;
-}
-
-#plbike-chatbot .chatbot-message-content {
-    padding: 9px 11px;
-    font-size: 13px;
-    line-height: 1.45;
-    border-radius: 11px;
-}
-
-/* Encabezado y pie sin compresión */
-#plbike-chatbot .chatbot-header,
-#plbike-chatbot .chatbot-footer {
-    flex-shrink: 0;
-}
-
-/* ========================================
-   PILI - CHATBOT POR CATEGORÍAS
-======================================== */
-
-/* Distribución general */
-#plbike-chatbot .chatbot-window {
-    display: none;
-    flex-direction: column;
-}
-
-#plbike-chatbot .chatbot-window.chatbot-open {
-    display: flex;
-}
-
-#plbike-chatbot .chatbot-header,
-#plbike-chatbot .chatbot-intro,
-#plbike-chatbot .chatbot-footer {
-    flex-shrink: 0;
-}
-
-/* Bienvenida */
-#plbike-chatbot .chatbot-intro {
     padding: 15px 17px 10px;
     background: #f7f7f7;
 }
@@ -1840,11 +1275,12 @@ footer .text-center small {
     margin: 0;
     color: #333;
     font-size: 13px;
-    line-height: 1.5;
     font-weight: 400;
+    line-height: 1.5;
 }
 
-/* Área de opciones */
+/* Opciones y categorías */
+
 #plbike-chatbot .chatbot-options {
     display: flex;
     flex: 1 1 auto;
@@ -1853,15 +1289,12 @@ footer .text-center small {
     gap: 9px;
     width: 100%;
     min-height: 0;
-    max-height: none;
-    overflow-y: auto;
-    padding: 14px 16px;
     margin: 0;
+    padding: 14px 16px;
+    overflow-y: auto;
     background: #f7f7f7;
-    border: none;
 }
 
-/* Títulos y descripciones */
 #plbike-chatbot .chatbot-section-title {
     margin: 0;
     color: #294d3b;
@@ -1877,12 +1310,11 @@ footer .text-center small {
     line-height: 1.4;
 }
 
-/* Botones de categorías y preguntas */
 #plbike-chatbot .chatbot-option {
     display: block;
     width: 100%;
-    padding: 11px 12px;
     margin: 0;
+    padding: 11px 12px;
     border: 1px solid #e5e8e5;
     border-radius: 10px;
     background: #fff;
@@ -1899,13 +1331,11 @@ footer .text-center small {
 }
 
 #plbike-chatbot .chatbot-option:hover {
-    background: #f0f5f0;
     border-color: #b9cbbd;
+    background: #f0f5f0;
     color: #294d3b;
-    text-decoration: none;
 }
 
-/* Volver a categorías */
 #plbike-chatbot .chatbot-back-option {
     margin-top: 5px;
     border: none;
@@ -1915,10 +1345,9 @@ footer .text-center small {
     font-weight: 400;
 }
 
-/* Contacto y acciones finales */
 #plbike-chatbot .chatbot-action-option {
-    background: #edf4ee;
     border-color: #d8e5da;
+    background: #edf4ee;
 }
 
 #plbike-chatbot .chatbot-close-option {
@@ -1926,123 +1355,296 @@ footer .text-center small {
     color: #666;
 }
 
-/* Conversación oculta mientras se navega por categorías */
+#plbike-chatbot .chatbot-contact-option {
+    display: block;
+    margin-top: 5px;
+    color: var(--pl-pine);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Área de conversación */
+
 #plbike-chatbot .chatbot-messages {
     display: none;
     flex: 1 1 0%;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 14px 16px;
+    flex-direction: column;
     gap: 12px;
+    min-height: 0;
+    padding: 14px 16px;
+    overflow-y: auto;
     background: #fff;
 }
 
-/* Distribución cuando Pili muestra una respuesta */
-#plbike-chatbot .chatbot-window.chatbot-answer-mode
-.chatbot-messages {
+#plbike-chatbot .chatbot-window.chatbot-answer-mode .chatbot-messages {
     display: flex;
-    flex-direction: column;
 }
 
-#plbike-chatbot .chatbot-window.chatbot-answer-mode
-.chatbot-options {
-    flex: 0 0 auto;
-    max-height: 145px;
-    overflow-y: auto;
-    padding: 9px 16px 12px;
-    gap: 7px;
-    border-top: 1px solid #e5e5e5;
-}
-
-/* Mensajes */
 #plbike-chatbot .chatbot-message {
     display: flex;
+    width: 90%;
     max-width: 95%;
+}
+
+#plbike-chatbot .chatbot-message-bot {
+    align-self: flex-start;
+}
+
+#plbike-chatbot .chatbot-message-user {
+    align-self: flex-end;
 }
 
 #plbike-chatbot .chatbot-message-content {
     width: 100%;
     padding: 10px 12px;
+    border: 1px solid #e5e5e5;
     border-radius: 12px;
     font-size: 13px;
-    line-height: 1.5;
     font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
-/* Mensaje del cliente */
-#plbike-chatbot .chatbot-message-user {
-    align-self: flex-end;
-}
+/* Respuestas de Pili */
 
-/* Mensaje de Pili */
-#plbike-chatbot .chatbot-message-bot {
-    align-self: flex-start;
-}
-
-/* Pie */
-#plbike-chatbot .chatbot-footer {
-    padding: 9px;
-    font-size: 11px;
-}
-
-
-
-/* ========================================
-   PILI - DESTACAR RESPUESTAS DEL ASISTENTE
-======================================== */
-
-/* Respuesta de Pili */
 #plbike-chatbot .chatbot-message-bot .chatbot-message-content {
-    background: #E8F3E9;
-    color: #244B35;
-    border: 1px solid #D2E6D5;
-    border-radius: 12px;
     padding: 13px 14px;
-    box-shadow: 0 2px 5px rgba(35, 85, 55, 0.08);
+    border-color: #d2e6d5;
+    background: #e8f3e9;
+    color: #244b35;
+    box-shadow: 0 2px 5px rgba(35, 85, 55, .08);
+    animation: pili-respuesta 1s ease-in-out 3;
 }
 
-/* Pregunta del cliente */
+/* Preguntas del usuario */
+
 #plbike-chatbot .chatbot-message-user .chatbot-message-content {
-    background: #F1F1F1;
-    color: #333333;
-    border: 1px solid #E5E5E5;
-    border-radius: 12px;
+    border-color: #e5e5e5;
+    background: #f1f1f1;
+    color: #333;
 }
 
-/* Separación visual entre respuesta y opciones */
-#plbike-chatbot .chatbot-window.chatbot-answer-mode
-.chatbot-options {
-    background: #F7F7F7;
-    border-top: 2px solid #DCE8DE;
+/* Formato de respuestas */
+
+#plbike-chatbot .chatbot-message-content p {
+    margin-bottom: 10px;
 }
 
-/* Destacar el título de las acciones finales */
-#plbike-chatbot .chatbot-window.chatbot-answer-mode
-.chatbot-section-title {
-    color: #294D3B;
+#plbike-chatbot .chatbot-message-content p:last-child {
+    margin-bottom: 0;
+}
+
+#plbike-chatbot .chatbot-message-content ul,
+#plbike-chatbot .chatbot-message-content ol {
+    margin-bottom: 10px;
+    padding-left: 22px;
+}
+
+#plbike-chatbot .chatbot-message-content li {
+    margin-bottom: 4px;
+}
+
+#plbike-chatbot .chatbot-message-content strong {
+    font-weight: 700;
+}
+
+/* Opciones cuando se muestra una respuesta */
+
+#plbike-chatbot .chatbot-window.chatbot-answer-mode .chatbot-options {
+    flex: 0 0 auto;
+    max-height: 145px;
+    gap: 7px;
+    padding: 9px 16px 12px;
+    border-top: 2px solid #dce8de;
+    background: #f7f7f7;
+}
+
+#plbike-chatbot .chatbot-window.chatbot-answer-mode .chatbot-section-title {
+    color: #294d3b;
     font-size: 13px;
     font-weight: 600;
 }
 
-/* ========================================
-   PILI - PARPADEO NARANJA EN LA RESPUESTA
-======================================== */
+/* Formulario */
+
+#plbike-chatbot .chatbot-form {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #eee;
+    background: #fff;
+}
+
+#plbike-chatbot .chatbot-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#plbike-chatbot .chatbot-form input:focus {
+    border-color: var(--pl-amber);
+}
+
+#plbike-chatbot .chatbot-form button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--pl-amber);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#plbike-chatbot .chatbot-form button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#plbike-chatbot .chatbot-send-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    line-height: 1;
+}
+
+/* Indicador de escritura */
+
+#plbike-chatbot .chatbot-typing {
+    padding: 6px 16px;
+    background: #fff;
+    color: #777;
+    font-size: 12px;
+    text-align: left;
+}
+
+/* Footer */
+
+#plbike-chatbot .chatbot-footer {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 9px 8px;
+    border-top: none;
+    background: var(--pl-pine);
+    color: rgba(255, 255, 255, .75);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* Botón flotante */
+
+#plbike-chatbot .chatbot-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    border: none;
+    border-radius: 50%;
+    background: var(--pl-amber);
+    color: #fff;
+    font-size: 30px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    cursor: pointer;
+    z-index: 1050;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#plbike-chatbot .chatbot-toggle:hover {
+    transform: scale(1.06);
+    background: var(--pl-amber-dark);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+
+#plbike-chatbot .chatbot-toggle-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* Etiqueta del botón */
+
+#plbike-chatbot .chatbot-toggle-label {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    padding: 9px 14px;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--pl-pine-dark);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .15);
+    pointer-events: none;
+    animation: aparecerEtiquetaPili .5s ease;
+}
+
+/* Animaciones */
+
+@keyframes aparecerEtiquetaPili {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 @keyframes pili-respuesta {
     0%, 100% {
-        background-color: #E8F3E9;
+        background-color: #e8f3e9;
         box-shadow: 0 0 0 0 rgba(255, 183, 77, 0);
     }
 
     50% {
-        background-color: #FFE0B2;
-        box-shadow: 0 0 10px 3px rgba(255, 183, 77, 0.30);
+        background-color: #ffe0b2;
+        box-shadow: 0 0 10px 3px rgba(255, 183, 77, .30);
     }
 }
 
-#plbike-chatbot .chatbot-message-bot
-.chatbot-message-content {
-    animation: pili-respuesta 1s ease-in-out 3;
+/* Adaptación a celulares */
+
+@media (max-width: 480px) {
+    #plbike-chatbot .chatbot-toggle {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    #plbike-chatbot .chatbot-window {
+        right: 8px;
+        bottom: 88px;
+        width: calc(100vw - 16px);
+        height: min(500px, calc(100dvh - 110px));
+        max-height: calc(100dvh - 110px);
+    }
+
+    #plbike-chatbot .chatbot-toggle-label {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
 }

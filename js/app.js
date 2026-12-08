@@ -975,21 +975,59 @@ function actualizarMarcadoresMapa() {
             icon: icono
         }).addTo(mapaLeaflet);
 
-        marcador.bindPopup(`
-            <div class="text-center">
-                <strong>${nombre}</strong>
-                <hr class="my-2">
-                <div>
-                    ${iconoBicicleta("me-1")}
-                    ${cantidad} bicicletas disponibles
-                </div>
-                <div>${estado.texto}</div>
-            </div>
-        `);
+       // Contenido seguro para el tooltip.
+            const contenidoTooltip = document.createElement("div");
 
-        marcadoresEstaciones[nombre] = marcador;
-    });
-}
+            const tituloTooltip = document.createElement("strong");
+            tituloTooltip.textContent = nombre;
+
+            const direccionTooltip = document.createElement("div");
+            direccionTooltip.textContent =
+                `Dirección: ${datos.direccion || "No disponible"}`;
+
+            contenidoTooltip.append(tituloTooltip, direccionTooltip);
+
+            // PC: mostrar nombre y dirección al pasar el mouse.
+            marcador.bindTooltip(contenidoTooltip, {
+                direction: "top",
+                offset: [0, -12],
+                opacity: 0.95
+            });
+
+            // Celular: conservar el popup con disponibilidad y agregar dirección.
+            const contenidoPopup = document.createElement("div");
+            contenidoPopup.className = "text-center";
+
+            const tituloPopup = document.createElement("strong");
+            tituloPopup.textContent = nombre;
+
+            const direccionPopup = document.createElement("div");
+            direccionPopup.textContent =
+                `Dirección: ${datos.direccion || "No disponible"}`;
+
+            const separador = document.createElement("hr");
+            separador.className = "my-2";
+
+            const disponibilidad = document.createElement("div");
+            disponibilidad.innerHTML =
+                `${iconoBicicleta("me-1")} ${cantidad} bicicletas disponibles`;
+
+            const estadoPopup = document.createElement("div");
+            estadoPopup.textContent = estado.texto;
+
+            contenidoPopup.append(
+                tituloPopup,
+                direccionPopup,
+                separador,
+                disponibilidad,
+                estadoPopup
+            );
+
+            marcador.bindPopup(contenidoPopup);
+
+                    marcadoresEstaciones[nombre] = marcador;
+                });
+            }
 
 
 // Coordenadas de las estaciones cargadas desde Supabase
@@ -1190,7 +1228,7 @@ async function cargarEstacionesDesdeSupabase() {
     const { data: estacionesDB, error: errorEstaciones } =
         await supabaseClient
             .from("estaciones")
-            .select("id, nombre, latitud, longitud, capacidad_maxima, activa")
+            .select("id, nombre, direccion, latitud, longitud, capacidad_maxima, activa")
             .eq("activa", true)
             .order("id");
 
@@ -1216,6 +1254,7 @@ async function cargarEstacionesDesdeSupabase() {
 
         estacionesActualizadas[estacion.nombre] = {
             id: estacion.id,
+            direccion: estacion.direccion || "",
             bicis: 0,
             capacidad: estacion.capacidad_maxima,
             latitud: Number(estacion.latitud),
@@ -1273,8 +1312,7 @@ async function cargarEstacionesPublicasDesdeSupabase() {
 
     const { data, error } = await supabaseClient
         .from("estaciones")
-        .select("id, nombre, latitud, longitud")
-        .eq("activa", true)
+        .select("id, nombre, direccion, latitud, longitud")        .eq("activa", true)
         .order("id");
 
     if (error) throw error;
@@ -1285,7 +1323,8 @@ async function cargarEstacionesPublicasDesdeSupabase() {
     data.forEach(estacion => {
 
         estaciones[estacion.nombre] = {
-            id: estacion.id
+            id: estacion.id,
+            direccion: estacion.direccion || ""
         };
 
         coordenadasEstaciones[estacion.nombre] = [
@@ -1305,7 +1344,7 @@ function renderMapaPublico() {
 
     if (!mapaLeaflet) return;
 
-    Object.entries(estaciones).forEach(([nombre]) => {
+    Object.entries(estaciones).forEach(([nombre, datos]) => {
 
         const coordenadas = coordenadasEstaciones[nombre];
 
@@ -1315,14 +1354,29 @@ function renderMapaPublico() {
             icon: crearIconoEstacionPublica()
         }).addTo(mapaLeaflet);
 
-        // Construimos el contenido del popup de forma segura.
-        const contenido = document.createElement("strong");
-        contenido.textContent = nombre;
+        // Contenido seguro del nombre y la dirección.
+        const contenido = document.createElement("div");
 
+        const titulo = document.createElement("strong");
+        titulo.textContent = nombre;
+
+        const direccion = document.createElement("div");
+        direccion.textContent =
+            `Dirección: ${datos.direccion || "No disponible"}`;
+
+        contenido.append(titulo, direccion);
+
+        // PC: mostrar información al pasar el mouse.
+        marcador.bindTooltip(contenido.cloneNode(true), {
+            direction: "top",
+            offset: [0, -12],
+            opacity: 0.95
+        });
+
+        // Celular: mostrar información al tocar el marcador.
         marcador.bindPopup(contenido);
     });
 }
-
 
 
 
