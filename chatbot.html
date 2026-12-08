@@ -26,7 +26,6 @@
 
         <!-- Encabezado -->
         <header class="chatbot-header">
-
             <div class="chatbot-header-info">
                 <div class="chatbot-avatar">🤖</div>
 
@@ -47,62 +46,32 @@
             >
                 ×
             </button>
-
         </header>
 
-        <!-- Mensajes -->
+        <!-- Bienvenida -->
+        <div class="chatbot-intro">
+            <p>
+                ¡Hola! 👋 Soy Pili, tu asistente de P&L BIKE.
+            </p>
+        </div>
+
+        <!-- Opciones dinámicas: categorías, preguntas o acciones -->
+        <div
+            id="chatbot-options"
+            class="chatbot-options"
+            role="group"
+            aria-label="Opciones de ayuda"
+        ></div>
+
+        <!-- Respuesta y conversación -->
         <div
             id="chatbot-messages"
             class="chatbot-messages"
             aria-live="polite"
             aria-label="Conversación con Pili"
-        >
-            <div class="chatbot-message chatbot-message-bot">
-                <div class="chatbot-message-content">
-                    ¡Hola! 👋 Soy Pili, tu asistente virtual de P&L BIKE.
+        ></div>
 
-                    Puedo ayudarte con información sobre nuestras membresías, alquileres, estaciones y bicicletas.
-
-                    ¿En qué puedo ayudarte?
-                </div>
-            </div>
-        </div>
-
-        <!-- Indicador de escritura -->
-        <div
-            id="chatbot-typing"
-            class="chatbot-typing"
-            hidden
-        >
-            Pili está escribiendo...
-        </div>
-
-        <!-- Formulario de envío -->
-        <form id="chatbot-form" class="chatbot-form">
-
-            <label for="chatbot-input" class="visually-hidden">
-                Escribile a Pili
-            </label>
-
-            <input
-                type="text"
-                id="chatbot-input"
-                placeholder="Escribile a Pili..."
-                maxlength="1200"
-                autocomplete="off"
-                required
-            >
-
-            <button
-                type="submit"
-                id="chatbot-send"
-                aria-label="Enviar mensaje"
-            >
-                <span class="chatbot-send-icon">➤</span>
-            </button>
-
-        </form>
-
+        <!-- Pie -->
         <footer class="chatbot-footer">
             Pili · Asistente virtual de P&L BIKE
         </footer>
@@ -110,3 +79,4 @@
     </section>
 
 </div>
+
