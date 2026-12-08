@@ -33,7 +33,7 @@ async function cargarChatbot() {
         }
 
         const htmlUrl = new URL(
-            "chatbot.html",
+            "../chatbot.html",
             scriptUrl.src
         );
 
@@ -87,7 +87,10 @@ function inicializarChatbot() {
         console.error("No se encontraron todos los elementos del chatbot.");
         return;
     }
+    // Historial temporal de la conversación.
+    let historialConversacion = [];
 
+    const MAX_MENSAJES_HISTORIAL = 10;
     // Abrir chatbot.
     toggle.addEventListener("click", () => {
         ventana.classList.add("chatbot-open");
@@ -128,7 +131,8 @@ function inicializarChatbot() {
                     "apikey": CHATBOT_PUBLISHABLE_KEY
                 },
                 body: JSON.stringify({
-                    message: mensaje
+                    message: mensaje,
+                    history: historialConversacion
                 })
             });
 
@@ -153,16 +157,45 @@ function inicializarChatbot() {
                 "bot",
                 mensajes
             );
+            
+            // Guardar el intercambio exitoso en el historial.
+            historialConversacion.push(
+                {
+                    role: "user",
+                    parts: [{ text: mensaje }]
+                },
+                {
+                    role: "model",
+                    parts: [{ text: resultado.answer }]
+                }
+            );
+            
+            // Conservar únicamente los últimos 10 mensajes.
+            historialConversacion = historialConversacion.slice(
+                -MAX_MENSAJES_HISTORIAL
+            );
 
+        
         } catch (error) {
             console.error("Error del chatbot:", error);
 
+            let mensajeError;
+
+            if (error instanceof TypeError) {
+                mensajeError =
+                    "No pudimos conectar con el asistente. Verificá tu conexión e intentá nuevamente.";
+            } else {
+                mensajeError =
+                    error.message ||
+                    "El asistente está experimentando una demora temporal. Intentá nuevamente en unos minutos.";
+            }
+
             agregarMensaje(
-                error.message ||
-                "No pude procesar tu consulta. Intentá nuevamente.",
+                mensajeError,
                 "bot",
                 mensajes
             );
+
 
         } finally {
             typing.hidden = true;
@@ -193,7 +226,7 @@ function agregarMensaje(texto, tipo, contenedor) {
     const contenido = document.createElement("div");
 
     contenido.classList.add("chatbot-message-content");
-    contenido.textContent = texto;
+    contenido.innerHTML = DOMPurify.sanitize(marked.parse(texto));
 
     mensaje.appendChild(contenido);
     contenedor.appendChild(mensaje);
