@@ -900,3 +900,16 @@ async function actualizarPassword() {
         );
     }
 }
+
+
+// ============================================
+// EXPORTACIONES PARA TESTING CON JEST
+// ============================================
+
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        nombreValido,
+        emailValido,
+        passwordValida
+    };
+}

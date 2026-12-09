@@ -2134,7 +2134,6 @@ function iniciarRelojViaje() {
     }, 1000);
 }
 
-
 function detenerRelojViaje() {
     if (relojIntervalo) {
         clearInterval(relojIntervalo);
