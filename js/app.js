@@ -51,7 +51,6 @@ function iconoBicicleta(clase = "") {
     `;
 }
 
-
 function seleccionarPlan(tipo) {
 
     const botonContinuar = document.getElementById("btnContinuarPaso");
@@ -78,7 +77,6 @@ function seleccionarPlan(tipo) {
     // Habilitar Continuar porque ya se seleccionó un plan.
     botonContinuar.disabled = false;
 }
-
 //======================================================
 // MEMBRESÍAS
 //======================================================
@@ -325,7 +323,6 @@ function verificarUbicacion() {
         : "📍 Reintentar verificación";
 }
 
-
 function limpiarSeleccionBicicleta() {
     bicicletaSeleccionada = null;
     qrVerificado = false;
@@ -344,7 +341,6 @@ function limpiarSeleccionBicicleta() {
 
     document.getElementById("btnAlquilar").disabled = true;
 }
-
 
 function mostrarBicicletasDisponibles() {
 
@@ -635,7 +631,50 @@ function validarQRPopup() {
 // PAGO SIMULADO DE MEMBRESÍA
 //======================================================
 
-function validarDatosTarjeta() {
+
+async function obtenerPeriodoServidorHoy() {
+
+    const { data, error } = await supabaseClient
+        .rpc("obtener_periodo_servidor_hoy");
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data || data.length === 0) {
+        throw new Error(
+            "No se pudo obtener la fecha del servidor."
+        );
+    }
+
+    const periodo = data[0];
+
+    const [anio, mes] = periodo.fecha_servidor
+        .split("-")
+        .map(Number);
+
+    if (
+        !Number.isInteger(anio) ||
+        !Number.isInteger(mes) ||
+        !periodo.inicio_dia ||
+        !periodo.inicio_manana
+    ) {
+        throw new Error(
+            "Supabase devolvió un período de fecha inválido."
+        );
+    }
+
+    return {
+        anio,
+        mes,
+        inicioDia: periodo.inicio_dia,
+        inicioManana: periodo.inicio_manana
+    };
+}
+
+
+
+async function validarDatosTarjeta() {
 
     const numero = document.getElementById("numeroTarjeta").value
         .replace(/\s/g, "");
@@ -654,35 +693,47 @@ function validarDatosTarjeta() {
         return "Ingresá un vencimiento válido en formato MM/AA.";
     }
 
-    // Validar que la tarjeta no esté vencida.
-    const [mes, anio] = vencimiento.split("/").map(Number);
-
-    const fechaVencimiento = new Date(2000 + anio, mes, 1);
-    const fechaActual = new Date();
-    const primerDiaMesActual = new Date(
-        fechaActual.getFullYear(),
-        fechaActual.getMonth(),
-        1
-    );
-
-    if (fechaVencimiento <= primerDiaMesActual) {
-        return "La tarjeta está vencida. Ingresá una fecha posterior al mes actual.";
-    }
-
     // Validar código de seguridad.
     if (!/^\d{3}$/.test(codigo)) {
         return "El código de seguridad debe contener 3 dígitos.";
     }
 
+    // Consultar fecha actual del servidor.
+    let periodo;
+
+    try {
+        periodo = await obtenerPeriodoServidorHoy();
+    } catch (error) {
+        console.error("Error al consultar la fecha del servidor:", error);
+
+        return "No se pudo verificar la fecha de vencimiento. Revisá tu conexión e intentá nuevamente.";
+    }
+
+    // Comparar el vencimiento con el mes y año de Argentina.
+    const [mes, anio] = vencimiento.split("/").map(Number);
+
+    const anioVencimiento = 2000 + anio;
+
+    if (
+        anioVencimiento < periodo.anio ||
+        (
+            anioVencimiento === periodo.anio &&
+            mes < periodo.mes
+        )
+    ) {
+        return "La tarjeta está vencida. Ingresá una fecha posterior al mes actual.";
+    }
+
     return null;
 }
 
+async function validarDatosTarjetaPenalizaciones() {
 
-function validarDatosTarjetaPenalizaciones() {
     const numero = document.getElementById("numeroTarjetaPenalizaciones").value
         .replace(/\s/g, "");
 
     const vencimiento = document.getElementById("vencimientoTarjetaPenalizaciones").value.trim();
+
     const codigo = document.getElementById("codigoSeguridadPenalizaciones").value.trim();
 
     if (!/^\d{16}$/.test(numero)) {
@@ -693,21 +744,33 @@ function validarDatosTarjetaPenalizaciones() {
         return "Ingresá un vencimiento válido en formato MM/AA.";
     }
 
-    const [mes, anio] = vencimiento.split("/").map(Number);
-    const fechaVencimiento = new Date(2000 + anio, mes, 1);
-    const fechaActual = new Date();
-    const primerDiaMesActual = new Date(
-        fechaActual.getFullYear(),
-        fechaActual.getMonth(),
-        1
-    );
-
-    if (fechaVencimiento <= primerDiaMesActual) {
-        return "La tarjeta está vencida. Ingresá una fecha posterior al mes actual.";
-    }
-
     if (!/^\d{3}$/.test(codigo)) {
         return "El código de seguridad debe contener exactamente 3 dígitos.";
+    }
+
+    // Consultar fecha actual del servidor.
+    let periodo;
+
+    try {
+        periodo = await obtenerPeriodoServidorHoy();
+    } catch (error) {
+        console.error("Error al consultar la fecha del servidor:", error);
+
+        return "No se pudo verificar la fecha de vencimiento. Revisá tu conexión e intentá nuevamente.";
+    }
+
+    const [mes, anio] = vencimiento.split("/").map(Number);
+
+    const anioVencimiento = 2000 + anio;
+
+    if (
+        anioVencimiento < periodo.anio ||
+        (
+            anioVencimiento === periodo.anio &&
+            mes < periodo.mes
+        )
+    ) {
+        return "La tarjeta está vencida. Ingresá una fecha posterior al mes actual.";
     }
 
     return null;
@@ -728,6 +791,7 @@ function formatearVencimiento(input) {
 async function procesarPagoMembresia() {
     const boton = document.getElementById("btnPagar");
     const mensajeError = document.getElementById("errorPago");
+    
 
     mensajeError.classList.add("d-none");
     mensajeError.textContent = "";
@@ -738,8 +802,7 @@ async function procesarPagoMembresia() {
         return;
     }
 
-    const errorValidacion = validarDatosTarjeta();
-
+    const errorValidacion = await validarDatosTarjeta();
     if (errorValidacion) {
         mensajeError.textContent = errorValidacion;
         mensajeError.classList.remove("d-none");
@@ -1028,26 +1091,6 @@ function actualizarMarcadoresMapa() {
                     marcadoresEstaciones[nombre] = marcador;
                 });
             }
-
-
-// Coordenadas de las estaciones cargadas desde Supabase
-let coordenadasEstaciones = {};
-
-const distancias = {
-    "Plaza Independencia": {
-        "Parque 9 de Julio": 3.2,
-        "Terminal": 2.8
-    },
-    "Parque 9 de Julio": {
-        "Plaza Independencia": 3.2,
-        "Terminal": 4.1
-    },
-    "Terminal": {
-        "Plaza Independencia": 2.8,
-        "Parque 9 de Julio": 4.1
-    }
-};
-
 //======================================================
 // NAVEGACIÓN DEL FLUJO DE ALQUILER
 //======================================================
@@ -1698,7 +1741,12 @@ async function rentBike() {
             destino: "A definir al devolver",
             estado: alquiler.estado
         };
-        actualizarIndicadoresActividadHoy();
+        actualizarIndicadoresActividadHoy().catch(error => {
+            console.error(
+                "Error al actualizar los indicadores de actividad:",
+                error
+            );
+        });
 
         console.log("Alquiler registrado correctamente:", alquiler);
 
@@ -1851,28 +1899,35 @@ async function cargarViajeActivoDesdeSupabase() {
 }
 
 
-function actualizarIndicadoresActividadHoy() {
-    const ahora = new Date();
+async function actualizarIndicadoresActividadHoy() {
 
-    const inicioDia = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate()
-    );
+    const periodo = await obtenerPeriodoServidorHoy();
 
-    const inicioManana = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate() + 1
-    );
+    const inicioDia = Date.parse(periodo.inicioDia);
+    const inicioManana = Date.parse(periodo.inicioManana);
 
-    // Viajes finalizados durante el día de hoy.
+    if (
+        !Number.isFinite(inicioDia) ||
+        !Number.isFinite(inicioManana)
+    ) {
+        throw new Error(
+            "Los límites del día devueltos por el servidor son inválidos."
+        );
+    }
+
+    // Viajes finalizados durante el día argentino actual.
     const alquileresFinalizadosHoy = trips.filter(viaje => {
+
         if (!viaje.fin) return false;
 
-        const fechaFin = new Date(viaje.fin);
+        const fechaFin = Date.parse(viaje.fin);
 
-        return fechaFin >= inicioDia && fechaFin < inicioManana;
+        return (
+            Number.isFinite(fechaFin) &&
+            fechaFin >= inicioDia &&
+            fechaFin < inicioManana
+        );
+
     }).length;
 
     // Viajes en curso del usuario actual.
@@ -1892,6 +1947,7 @@ function actualizarIndicadoresActividadHoy() {
         elementoEnCurso.textContent = alquileresEnCurso;
     }
 }
+
 
 
 
@@ -2209,7 +2265,12 @@ async function finalizarViaje() {
         await cargarCargosPendientesDesdeSupabase();
 
         // Actualizar los indicadores de actividad.
-        actualizarIndicadoresActividadHoy();
+        actualizarIndicadoresActividadHoy().catch(error => {
+            console.error(
+                "Error al actualizar los indicadores de actividad:",
+                error
+            );
+        });
 
 
         await cargarEstacionesDesdeSupabase();
@@ -2959,8 +3020,7 @@ async function procesarPagoPenalizaciones() {
     mensajeError.classList.add("d-none");
 
     // Validar los datos ingresados.
-    const errorValidacion = validarDatosTarjetaPenalizaciones();
-
+    const errorValidacion = await validarDatosTarjetaPenalizaciones();
     if (errorValidacion) {
         mensajeError.textContent = errorValidacion;
         mensajeError.classList.remove("d-none");
@@ -3099,27 +3159,16 @@ async function actualizarTiempoDisponibleHoy() {
 
 
 
+
 async function actualizarBicicletasAlquiladasHoy() {
 
-    const ahora = new Date();
-
-    const inicioDia = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate()
-    );
-
-    const inicioManana = new Date(
-        ahora.getFullYear(),
-        ahora.getMonth(),
-        ahora.getDate() + 1
-    );
+    const periodo = await obtenerPeriodoServidorHoy();
 
     const { count, error } = await supabaseClient
         .from("viajes")
         .select("id", { count: "exact", head: true })
-        .gte("inicio", inicioDia.toISOString())
-        .lt("inicio", inicioManana.toISOString())
+        .gte("inicio", periodo.inicioDia)
+        .lt("inicio", periodo.inicioManana)
         .in("estado", ["finalizado", "en_curso"]);
 
     if (error) throw error;
@@ -3132,6 +3181,7 @@ async function actualizarBicicletasAlquiladasHoy() {
         elemento.textContent = count ?? 0;
     }
 }
+
 
 
 
@@ -4238,7 +4288,12 @@ document
         await cargarHistorialDesdeSupabase();
         await actualizarTiempoDisponibleHoy();
         iniciarActualizacionTiempoDisponible();
-        actualizarIndicadoresActividadHoy();
+        actualizarIndicadoresActividadHoy().catch(error => {
+            console.error(
+                "Error al actualizar los indicadores de actividad:",
+                error
+            );
+        });
 
         } catch (error) {
         console.error("Error al cargar datos desde Supabase:", error);

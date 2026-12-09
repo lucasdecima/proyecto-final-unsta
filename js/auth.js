@@ -834,13 +834,13 @@ async function actualizarPassword() {
     const nuevaPassword = document.getElementById("nuevaPassword").value;
     const confirmarPassword = document.getElementById("confirmarPassword").value;
 
-    if (nuevaPassword.length < 6) {
-        mostrarModal(
-            "Contraseña inválida",
-            "La contraseña debe tener al menos 6 caracteres.",
-            "warning"
-        );
-        return;
+   if (!passwordValida(nuevaPassword)) {
+    mostrarModal(
+        "Contraseña inválida",
+        "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.",
+        "warning"
+    );
+    return;
     }
 
     if (nuevaPassword !== confirmarPassword) {
