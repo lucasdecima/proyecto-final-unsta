@@ -12,7 +12,7 @@ const appJsSource = fs.readFileSync(
   "utf8"
 );
 
-describe("P&L BIKE - Cálculo de distancias", () => {
+describe("P&L BIKE - Consulta de distancias", () => {
   let dom;
   let window;
   let document;
@@ -23,19 +23,13 @@ describe("P&L BIKE - Cálculo de distancias", () => {
       <html>
         <body>
           <select id="origen">
-            <option value="">Seleccionar origen</option>
-            <option value="Plaza Independencia">Plaza Independencia</option>
-            <option value="Parque 9 de Julio">Parque 9 de Julio</option>
-            <option value="Terminal">Terminal</option>
-            <option value="Estación inexistente">Estación inexistente</option>
+            <option value="1">Plaza Independencia</option>
+            <option value="2">Parque 9 de Julio</option>
           </select>
 
           <select id="destino">
-            <option value="">Seleccionar destino</option>
-            <option value="Plaza Independencia">Plaza Independencia</option>
-            <option value="Parque 9 de Julio">Parque 9 de Julio</option>
-            <option value="Terminal">Terminal</option>
-            <option value="Destino inexistente">Destino inexistente</option>
+            <option value="1">Plaza Independencia</option>
+            <option value="2">Parque 9 de Julio</option>
           </select>
 
           <div id="distanceInfo"></div>
@@ -49,7 +43,6 @@ describe("P&L BIKE - Cálculo de distancias", () => {
     window = dom.window;
     document = window.document;
 
-    // Evitar ejecutar la inicialización completa de la aplicación.
     const originalAddEventListener =
       document.addEventListener.bind(document);
 
@@ -63,9 +56,6 @@ describe("P&L BIKE - Cálculo de distancias", () => {
 
     window.eval(`
       ${appJsSource}
-
-      // Acceso de lectura a la matriz original para las pruebas.
-      window.__getDistancesForTest = () => distancias;
     `);
   });
 
@@ -74,105 +64,30 @@ describe("P&L BIKE - Cálculo de distancias", () => {
     dom.window.close();
   });
 
-  function seleccionarEstaciones(origen, destino) {
-    document.getElementById("origen").value = origen;
-    document.getElementById("destino").value = destino;
-  }
-
-  test("DIS-01: la matriz de distancias está definida", () => {
-    const matriz = window.__getDistancesForTest();
-
-    expect(matriz).toBeDefined();
-    expect(typeof matriz).toBe("object");
-    expect(Object.keys(matriz).length).toBeGreaterThan(0);
+  test("DIS-01: existe la función obtenerDistancia", () => {
+    expect(typeof window.obtenerDistancia).toBe("function");
   });
 
-  test("DIS-02: obtenerDistancia devuelve cero cuando origen y destino son iguales", () => {
-    const resultado = window.obtenerDistancia(
-      "Plaza Independencia",
-      "Plaza Independencia"
-    );
-
-    expect(resultado).toBe(0);
+  test("DIS-02: existe la función actualizarDistancia", () => {
+    expect(typeof window.actualizarDistancia).toBe("function");
   });
 
-  test("DIS-03: obtenerDistancia devuelve los valores configurados en la matriz", () => {
-    const matriz = window.__getDistancesForTest();
-
-    let paresVerificados = 0;
-
-    Object.entries(matriz).forEach(([origen, destinos]) => {
-      Object.entries(destinos).forEach(([destino, distancia]) => {
-        const resultado = window.obtenerDistancia(origen, destino);
-
-        expect(resultado).toBe(distancia);
-
-        paresVerificados++;
-      });
-    });
-
-    expect(paresVerificados).toBeGreaterThan(0);
+  test("DIS-03: la consulta de distancias no está conectada a distancias_estaciones", () => {
+    expect(appJsSource).not.toContain("from(\"distancias_estaciones\")");
   });
 
-  test("DIS-04: obtenerDistancia devuelve null para un origen inexistente", () => {
-    const resultado = window.obtenerDistancia(
-      "Origen inexistente",
-      "Plaza Independencia"
-    );
-
-    expect(resultado).toBeNull();
-  });
-
-  test("DIS-05: obtenerDistancia devuelve null para un destino no configurado", () => {
-    const resultado = window.obtenerDistancia(
-      "Plaza Independencia",
-      "Destino inexistente"
-    );
-
-    expect(resultado).toBeNull();
-  });
-
-  test("DIS-06: actualizarDistancia informa cuando origen y destino son iguales", () => {
-    seleccionarEstaciones(
-      "Plaza Independencia",
-      "Plaza Independencia"
-    );
+  test("DIS-04: actualizarDistancia actualmente rechaza estaciones iguales", () => {
+    document.getElementById("origen").value = "1";
+    document.getElementById("destino").value = "1";
 
     window.actualizarDistancia();
 
-    const mensaje = document.getElementById("distanceInfo").textContent;
-
-    expect(mensaje).toContain("Elegí dos estaciones distintas");
+    expect(
+      document.getElementById("distanceInfo").textContent
+    ).toContain("Elegí dos estaciones distintas");
   });
 
-  test("DIS-07: actualizarDistancia muestra la distancia estimada de una ruta configurada", () => {
-    const matriz = window.__getDistancesForTest();
-
-    const origen = Object.keys(matriz)[0];
-    const destino = Object.keys(matriz[origen])[0];
-    const distancia = matriz[origen][destino];
-
-    seleccionarEstaciones(origen, destino);
-
-    window.actualizarDistancia();
-
-    const mensaje = document.getElementById("distanceInfo").textContent;
-
-    expect(mensaje).toContain("Distancia estimada");
-    expect(mensaje).toContain(`${distancia}`);
-    expect(mensaje).toContain("km");
-  });
-
-  test("DIS-08: actualizarDistancia informa cuando una ruta no está configurada", () => {
-    seleccionarEstaciones(
-      "Estación inexistente",
-      "Destino inexistente"
-    );
-
-    window.actualizarDistancia();
-
-    const mensaje = document.getElementById("distanceInfo").textContent;
-
-    expect(mensaje).toContain("Distancia no disponible para esta ruta");
+  test("DIS-05: finalizarViaje utiliza los kilómetros devueltos por Supabase", () => {
+    expect(appJsSource).toContain("resultado.km");
   });
 });

@@ -263,10 +263,6 @@ function actualizarBotonRegistro() {
 // REGISTRO CON SUPABASE AUTH
 // ============================================
 
-// ============================================
-// REGISTRO CON SUPABASE AUTH
-// ============================================
-
 async function registrar() {
     if (!supabaseClient) {
         mostrarErrorConexion();

@@ -1511,33 +1511,33 @@ function renderEstaciones() {
 
 
 
-function actualizarSelectEstaciones() {
+    function actualizarSelectEstaciones() {
 
-    const origen = document.getElementById("origen");
+        const origen = document.getElementById("origen");
 
-    if (!origen) {
-        return;
+        if (!origen) {
+            return;
+        }
+
+        origen.innerHTML = `
+            <option value="">Seleccioná una estación</option>
+        `;
+
+        Object.entries(estaciones).forEach(([nombre, datos]) => {
+
+            const opcion = document.createElement("option");
+
+            opcion.value = nombre;
+
+            opcion.textContent =
+                `${nombre} (${datos.bicis} disponibles)`;
+
+            opcion.disabled = datos.bicis === 0;
+
+            origen.appendChild(opcion);
+        });
+
     }
-
-    origen.innerHTML = `
-        <option value="">Seleccioná una estación</option>
-    `;
-
-    Object.entries(estaciones).forEach(([nombre, datos]) => {
-
-        const opcion = document.createElement("option");
-
-        opcion.value = nombre;
-
-        opcion.textContent =
-            `${nombre} (${datos.bicis} disponibles)`;
-
-        opcion.disabled = datos.bicis === 0;
-
-        origen.appendChild(opcion);
-    });
-
-}
 
 
 function actualizarDistancia() {

@@ -3,9 +3,7 @@
 // PANEL DE ADMINISTRACIÓN - P&L BIKE
 // ========================================
 
-
 // 1. PROTECCIÓN Y DATOS DEL ADMINISTRADOR
-
 document.addEventListener("DOMContentLoaded", async () => {
 
     const accesoPermitido = await verificarSesion();
@@ -29,7 +27,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         await cargarIndicadoresAdmin();
 
 });
-
 
 // ========================================
 // 2. CARGAR INDICADORES ADMINISTRATIVOS
@@ -105,12 +102,9 @@ async function cargarIndicadoresAdmin() {
             promedio = (suma / calificaciones.length).toFixed(1);
 
         }
-
-
 // ========================================
 // INDICADORES DE USUARIOS Y MEMBRESÍAS
 // ========================================
-
 // ADMINISTRADORES
 const { count: totalAdmins, error: errorAdmins } =
 await supabaseClient
@@ -119,7 +113,6 @@ await supabaseClient
     .eq("rol", "admin");
 
 if (errorAdmins) throw errorAdmins;
-
 
 // USUARIOS COMUNES
 const { count: totalUsuariosComunes, error: errorUsuariosComunes } =
@@ -130,7 +123,6 @@ await supabaseClient
 
 if (errorUsuariosComunes) throw errorUsuariosComunes;
 
-
 // MEMBRESÍAS ACTIVAS
 const { count: totalMembresiasActivas, error: errorMembresias } =
 await supabaseClient
@@ -140,11 +132,9 @@ await supabaseClient
 
 if (errorMembresias) throw errorMembresias;
 
-
 // ========================================
 // INDICADORES DE BICICLETAS Y ESTACIONES
 // ========================================
-
 // BICICLETAS DISPONIBLES
 const { count: bicicletasDisponibles, error: errorDisponibles } =
 await supabaseClient
@@ -153,7 +143,6 @@ await supabaseClient
     .eq("estado", "disponible");
 
 if (errorDisponibles) throw errorDisponibles;
-
 
 // BICICLETAS ALQUILADAS
 const { count: bicicletasAlquiladas, error: errorAlquiladas } =
@@ -164,7 +153,6 @@ await supabaseClient
 
 if (errorAlquiladas) throw errorAlquiladas;
 
-
 // ESTACIONES ACTIVAS
 const { count: totalEstaciones, error: errorEstaciones } =
 await supabaseClient
@@ -174,7 +162,6 @@ await supabaseClient
 
 if (errorEstaciones) throw errorEstaciones;
 
-
    // MOSTRAR RESULTADOS
 
 // USUARIOS REGISTRADOS
@@ -183,51 +170,38 @@ totalUsuarios ?? 0;
 
 // BICICLETAS (30 reales + 5 simuladas)
 const totalBicicletasSistema = (totalBicicletas ?? 0) + 5;
-
 document.getElementById("totalBicicletasAdmin").textContent =
     totalBicicletasSistema;
-
 
 // TOTAL DE ENCUESTAS RECIBIDAS
 document.getElementById("totalEncuestasRecibidasAdmin").textContent =
 totalEncuestasRecibidas ?? 0;
 
-
 // ENCUESTAS RESPONDIDAS
 document.getElementById("totalEncuestasRespondidasResumenAdmin").textContent =
 totalEncuestas ?? 0;
-
 
 // ENCUESTAS PENDIENTES
 document.getElementById("totalEncuestasPendientesAdmin").textContent =
 totalEncuestasPendientes ?? 0;
 
-
 // SATISFACCIÓN PROMEDIO
 document.getElementById("promedioSatisfaccionAdmin").textContent =
 promedio;
-
 // USUARIOS Y MEMBRESÍAS
 document.getElementById("totalAdminsAdmin").textContent =
     totalAdmins ?? 0;
-
 document.getElementById("totalUsuariosComunesAdmin").textContent =
     totalUsuariosComunes ?? 0;
-
 document.getElementById("totalMembresiasActivasAdmin").textContent =
     totalMembresiasActivas ?? 0;
-
 // BICICLETAS Y ESTACIONES
 document.getElementById("totalBicicletasDetalleAdmin").textContent =
     totalBicicletasSistema;
-
 document.getElementById("bicicletasDisponiblesAdmin").textContent =
     bicicletasDisponibles ?? 0;
-
 document.getElementById("bicicletasAlquiladasAdmin").textContent =
     (bicicletasAlquiladas ?? 0) + 5;
-
-
 // VERIFICACIÓN
 console.log("Indicadores administrativos cargados:", {
 totalUsuarios,
@@ -248,8 +222,6 @@ promedioSatisfaccion: promedio
     }
 
 }
-
-
 
 // ========================================
 // 3. NAVEGACIÓN DEL PANEL ADMINISTRATIVO
@@ -287,7 +259,6 @@ function inicializarNavegacionAdmin() {
     mostrarSeccionAdmin("resumen");
 
 }
-
 
 // ========================================
 // 4. MOSTRAR SECCIÓN ADMINISTRATIVA
@@ -380,8 +351,6 @@ function mostrarSeccionAdmin(nombreSeccion) {
         cargarViajesAdmin();
     }
 }
-
-
 
 // ========================================
 // 5. CARGAR REPORTES DE BICICLETAS

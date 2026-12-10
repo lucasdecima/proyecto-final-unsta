@@ -411,4 +411,228 @@ describe("P&L BIKE - Bloque QR", () => {
     expect(document.getElementById("resultadoQR").textContent)
       .toBe("");
   });
+
+
+  test("QR-14: no valida nuevamente si el QR ya está verificado", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: true,
+      intentosQRPorBicicleta: { "1": 1 }
+    });
+
+    const randomSpy = jest.spyOn(window.Math, "random");
+
+    window.validarQRPopup();
+
+    expect(randomSpy).not.toHaveBeenCalled();
+    expect(modalInstance.hide).not.toHaveBeenCalled();
+    expect(
+      document.getElementById("btnValidarQRModal").disabled
+    ).toBe(false);
+  });
+
+ 
+test("QR-15: no inicia el escaneo cuando ya se agotaron los intentos", () => {
+    window.__setQRState({
+        bicicletaSeleccionada: bicicleta,
+        qrVerificado: false,
+        intentosQRPorBicicleta: { "1": 3 }
+    });
+
+    const randomSpy = jest.spyOn(window.Math, "random");
+
+    const boton = document.getElementById("btnValidarQRModal");
+    const imagen = document.getElementById("qrImagenContainer");
+
+    const textoAnterior = boton.innerHTML;
+    const estadoImagenAnterior = imagen.className;
+
+    window.validarQRPopup();
+
+    expect(randomSpy).not.toHaveBeenCalled();
+
+    expect(boton.disabled).toBe(false);
+    expect(boton.innerHTML).toBe(textoAnterior);
+
+    expect(imagen.className).toBe(estadoImagenAnterior);
+
+    expect(
+        window.__getQRState().intentosQRPorBicicleta["1"]
+    ).toBe(3);
+
+    expect(modalInstance.hide).not.toHaveBeenCalled();
+});
+
+
+  test("QR-16: muestra la imagen y el estado de escaneo al comenzar", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 0 }
+    });
+
+    const imagen = document.getElementById("qrImagenContainer");
+    const resultado = document.getElementById("resultadoQRModal");
+    const boton = document.getElementById("btnValidarQRModal");
+
+    resultado.textContent = "Resultado anterior";
+    resultado.className = "alert alert-danger";
+
+    window.validarQRPopup();
+
+    expect(imagen.classList.contains("d-none")).toBe(false);
+    expect(resultado.className).toBe("alert d-none mt-3");
+    expect(resultado.textContent).toBe("");
+    expect(boton.disabled).toBe(true);
+    expect(boton.innerHTML).toContain("Escaneando...");
+  });
+
+  test("QR-17: espera cinco segundos antes de procesar la lectura", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 0 }
+    });
+
+    const randomSpy = jest.spyOn(window.Math, "random")
+      .mockReturnValue(0.5);
+
+    window.validarQRPopup();
+
+    jest.advanceTimersByTime(4999);
+
+    expect(randomSpy).not.toHaveBeenCalled();
+    expect(
+      window.__getQRState().intentosQRPorBicicleta["1"]
+    ).toBe(0);
+
+    jest.advanceTimersByTime(1);
+
+    expect(randomSpy).toHaveBeenCalledTimes(1);
+    expect(
+      window.__getQRState().intentosQRPorBicicleta["1"]
+    ).toBe(1);
+  });
+
+  test("QR-18: oculta la imagen y muestra el resultado de éxito", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 0 }
+    });
+
+    jest.spyOn(window.Math, "random").mockReturnValue(0.5);
+
+    window.validarQRPopup();
+    jest.advanceTimersByTime(5000);
+
+    const imagen = document.getElementById("qrImagenContainer");
+    const resultado = document.getElementById("resultadoQRModal");
+
+    expect(imagen.classList.contains("d-none")).toBe(true);
+    expect(resultado.className).toBe("alert alert-success mt-3");
+    expect(resultado.textContent).toContain(
+      "¡Código QR verificado correctamente!"
+    );
+  });
+
+  test("QR-19: actualiza los botones cuando la validación es exitosa", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 0 }
+    });
+
+    jest.spyOn(window.Math, "random").mockReturnValue(0.5);
+
+    window.validarQRPopup();
+    jest.advanceTimersByTime(5000);
+
+    const botonModal =
+      document.getElementById("btnValidarQRModal");
+
+    const botonEscanear =
+      document.getElementById("btnEscanearQR");
+
+    expect(botonModal.innerHTML).toBe("✓ Verificado");
+    expect(botonEscanear.innerHTML).toBe("✓ QR verificado");
+    expect(botonEscanear.disabled).toBe(true);
+    expect(window.__getQRState().qrVerificado).toBe(true);
+
+    jest.advanceTimersByTime(1200);
+
+    expect(
+      document.getElementById("btnContinuarPaso").disabled
+    ).toBe(false);
+
+    expect(modalInstance.hide).toHaveBeenCalled();
+    expect(mockAvanzarPaso).toHaveBeenCalled();
+  });
+
+  test("QR-20: muestra el error y permite reintentar después del primer fallo", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 0 }
+    });
+
+    jest.spyOn(window.Math, "random").mockReturnValue(0.9);
+
+    window.validarQRPopup();
+    jest.advanceTimersByTime(5000);
+
+    const resultado = document.getElementById("resultadoQRModal");
+    const boton = document.getElementById("btnValidarQRModal");
+
+    expect(resultado.className).toBe("alert alert-warning mt-3");
+    expect(resultado.textContent).toContain("Intento 1 de 3");
+    expect(resultado.textContent).toContain("volver a intentar");
+
+    expect(boton.disabled).toBe(false);
+    expect(boton.innerHTML).toBe("↻ Volver a validar");
+
+    expect(modalInstance.hide).not.toHaveBeenCalled();
+  });
+
+  test("QR-21: al tercer fallo muestra el agotamiento, cierra el modal y libera la bicicleta", () => {
+    window.__setQRState({
+      bicicletaSeleccionada: bicicleta,
+      qrVerificado: false,
+      intentosQRPorBicicleta: { "1": 2 }
+    });
+
+    jest.spyOn(window.Math, "random").mockReturnValue(0.9);
+
+    window.validarQRPopup();
+    jest.advanceTimersByTime(5000);
+
+    const resultado = document.getElementById("resultadoQRModal");
+    const boton = document.getElementById("btnValidarQRModal");
+
+    expect(resultado.className).toBe("alert alert-danger mt-3");
+    expect(resultado.textContent).toContain("Se agotaron los 3 intentos");
+    expect(boton.innerHTML).toBe("Intentos agotados");
+
+    jest.advanceTimersByTime(1500);
+
+    expect(modalInstance.hide).toHaveBeenCalledTimes(1);
+
+    jest.advanceTimersByTime(300);
+
+    const state = window.__getQRState();
+
+    expect(state.bicicletaSeleccionada).toBeNull();
+    expect(state.qrVerificado).toBe(false);
+
+    expect(
+      document.getElementById("btnContinuarPaso").disabled
+    ).toBe(true);
+
+    expect(
+      document.getElementById("contenedorQR").classList.contains("d-none")
+    ).toBe(true);
+
+    expect(mockMostrarBicicletas).toHaveBeenCalledTimes(1);
+  });
+
 });
