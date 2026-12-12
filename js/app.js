@@ -3682,8 +3682,9 @@ function crearBicicletasAnimadas() {
             interactive: true
         }).addTo(mapaLeaflet);
 
-        marcador.bindPopup(`
-            Recorrido: ${ruta.origen} → ${ruta.destino}
+            marcador.bindPopup(`
+            <strong>Bicicleta simulada</strong><br>
+            Estado: En circulación
         `);
 
         bicicletasAnimadas.push({
@@ -3830,13 +3831,10 @@ function moverBicicletasAnimadas() {
                 (bicicleta.indiceRuta + 1) %
                 rutasBicicletas.length;
 
-            const nuevaRuta =
-                rutasBicicletas[bicicleta.indiceRuta];
-
             bicicleta.marcador.setPopupContent(`
-                
-                Recorrido: ${nuevaRuta.origen} → ${nuevaRuta.destino}
-            `);
+            <strong>Bicicleta simulada</strong><br>
+            Estado: En circulación
+        `);
         }
 
         const rutaActual =

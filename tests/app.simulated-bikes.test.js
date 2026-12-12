@@ -167,6 +167,7 @@ describe("Bicicletas simuladas y movimiento urbano", () => {
 
                 obtenerEstaciones: () =>
                     obtenerEstacionesParaRutas(),
+
                 crear: () => crearBicicletasAnimadas(),
 
                 iniciar: () => iniciarBicicletasAnimadas(),
@@ -335,9 +336,15 @@ describe("Bicicletas simuladas y movimiento urbano", () => {
         marcadores.forEach(marcador => {
             expect(marcador.opciones.interactive).toBe(true);
             expect(marcador.opciones.zIndexOffset).toBe(1000);
+
             expect(marcador.popup).toContain(
                 "Bicicleta simulada"
             );
+
+            expect(marcador.popup).toContain("En circulación");
+            expect(marcador.popup).not.toContain("Recorrido:");
+            expect(marcador.popup).not.toContain("Plaza Independencia");
+            expect(marcador.popup).not.toContain("Parque 9 de Julio");
         });
     });
 
@@ -381,30 +388,31 @@ describe("Bicicletas simuladas y movimiento urbano", () => {
         expect(window.fetch).not.toHaveBeenCalled();
         expect(testApi.obtenerEstado().bicicletas).toHaveLength(0);
     });
-test("BIKE-07: reutiliza rutas cacheadas y crea cinco bicicletas", async () => {
-    prepararEntorno();
 
-    const estaciones = testApi.obtenerEstaciones();
-    const firma = testApi.generarFirma(estaciones);
+    test("BIKE-07: reutiliza rutas cacheadas y crea cinco bicicletas", async () => {
+        prepararEntorno();
 
-    window.localStorage.setItem(
-        testApi.obtenerClave(),
-        JSON.stringify({
-            firma,
-            fecha: Date.now(),
-            rutas: rutasSimuladas()
-        })
-    );
+        const estaciones = testApi.obtenerEstaciones();
+        const firma = testApi.generarFirma(estaciones);
 
-    await testApi.iniciar();
+        window.localStorage.setItem(
+            testApi.obtenerClave(),
+            JSON.stringify({
+                firma,
+                fecha: Date.now(),
+                rutas: rutasSimuladas()
+            })
+        );
 
-    const resultado = testApi.obtenerEstado();
+        await testApi.iniciar();
 
-    expect(resultado.bicicletas).toHaveLength(5);
-    expect(resultado.rutas).toHaveLength(3);
-    expect(window.fetch).not.toHaveBeenCalled();
-    expect(intervalos).toHaveLength(1);
-});
+        const resultado = testApi.obtenerEstado();
+
+        expect(resultado.bicicletas).toHaveLength(5);
+        expect(resultado.rutas).toHaveLength(3);
+        expect(window.fetch).not.toHaveBeenCalled();
+        expect(intervalos).toHaveLength(1);
+    });
 
     test("BIKE-08: evita reiniciar las mismas rutas", async () => {
         prepararEntorno();
@@ -447,30 +455,30 @@ test("BIKE-07: reutiliza rutas cacheadas y crea cinco bicicletas", async () => {
         expect(intervalos).toHaveLength(0);
     });
 
-test("BIKE-09: elimina un intervalo anterior antes de reiniciar", async () => {
-    prepararEntorno();
+    test("BIKE-09: elimina un intervalo anterior antes de reiniciar", async () => {
+        prepararEntorno();
 
-    const estaciones = testApi.obtenerEstaciones();
-    const firma = testApi.generarFirma(estaciones);
+        const estaciones = testApi.obtenerEstaciones();
+        const firma = testApi.generarFirma(estaciones);
 
-    testApi.configurar({
-        intervalo: 99
+        testApi.configurar({
+            intervalo: 99
+        });
+
+        window.localStorage.setItem(
+            testApi.obtenerClave(),
+            JSON.stringify({
+                firma,
+                fecha: Date.now(),
+                rutas: rutasSimuladas()
+            })
+        );
+
+        await testApi.iniciar();
+
+        expect(window.clearInterval).toHaveBeenCalledWith(99);
+        expect(intervalos).toHaveLength(1);
     });
-
-    window.localStorage.setItem(
-        testApi.obtenerClave(),
-        JSON.stringify({
-            firma,
-            fecha: Date.now(),
-            rutas: rutasSimuladas()
-        })
-    );
-
-    await testApi.iniciar();
-
-    expect(window.clearInterval).toHaveBeenCalledWith(99);
-    expect(intervalos).toHaveLength(1);
-});
 
     test("BIKE-10: mueve las bicicletas según el tiempo transcurrido", () => {
         prepararEntorno();
@@ -553,8 +561,14 @@ test("BIKE-09: elimina un intervalo anterior antes de reiniciar", async () => {
 
         expect(marcador.setPopupContent)
             .toHaveBeenCalledWith(
-                expect.stringContaining("Parque 9 de Julio")
+                expect.stringContaining("Bicicleta simulada")
             );
+
+        expect(marcador.setPopupContent.mock.calls[0][0])
+            .toContain("En circulación");
+
+        expect(marcador.setPopupContent.mock.calls[0][0])
+            .not.toContain("Recorrido:");
     });
 
     test("BIKE-12: no falla cuando no existen rutas para mover", () => {
