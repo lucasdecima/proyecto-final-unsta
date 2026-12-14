@@ -2269,8 +2269,6 @@ function inicializarEventosMembresiasAdmin() {
     }
 }
 
-
-
 // ============================================
 // GESTIÓN DE BICICLETAS - ADMINISTRADOR
 // ============================================

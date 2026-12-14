@@ -128,41 +128,37 @@ function mostrarErrorConexion() {
 const regexNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;
 const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+
 function validarNombre() {
     const nombre = document.getElementById("nombre").value.trim();
     const longitud = document.getElementById("nombreLongitud");
     const letras = document.getElementById("nombreLetras");
 
-    if (nombre.length >= 3 && nombre.length <= 30) {
-        longitud.textContent = "✔ Entre 3 y 30 caracteres";
-        longitud.className = "validacion ok";
-    } else {
-        longitud.textContent = "✖ Entre 3 y 30 caracteres";
-        longitud.className = "validacion";
-    }
+    actualizarEstado("nombreLongitud",
+        nombre.length >= 3 && nombre.length <= 30,
+        "Entre 3 y 30 caracteres"
+    );
 
-    if (nombre.length > 0 && regexNombre.test(nombre)) {
-        letras.textContent = "✔ Solo letras y espacios";
-        letras.className = "validacion ok";
-    } else {
-        letras.textContent = "✖ Solo letras y espacios";
-        letras.className = "validacion";
-    }
+    actualizarEstado("nombreLetras",
+        nombre.length > 0 && regexNombre.test(nombre),
+        "Solo letras y espacios"
+    );
 }
+
+
 
 function validarEmail() {
     const email = document.getElementById("email").value.trim();
-    const formato = document.getElementById("emailFormato");
 
-    if (regexEmail.test(email)) {
-        formato.textContent = "✔ Formato correcto";
-        formato.className = "validacion ok";
-    } else {
-        formato.textContent =
-            "✖ Debe tener formato usuario@dominio.com";
-        formato.className = "validacion";
-    }
+    actualizarEstado(
+        "emailFormato",
+        regexEmail.test(email),
+        regexEmail.test(email)
+            ? "Formato correcto"
+            : "Debe tener formato usuario@dominio.com"
+    );
 }
+
 
 // Supabase verifica si el correo puede registrarse.
 // No consultamos usuarios ni contraseñas desde localStorage.
@@ -231,19 +227,26 @@ function passwordValida(password) {
     );
 }
 
+
 function actualizarEstado(id, cumple, texto) {
     const elemento = document.getElementById(id);
 
     if (!elemento) return;
 
-    if (cumple) {
-        elemento.textContent = "✔ " + texto;
-        elemento.className = "validacion ok";
-    } else {
-        elemento.textContent = "✖ " + texto;
-        elemento.className = "validacion";
-    }
+    elemento.className = cumple
+        ? "validacion ok"
+        : "validacion";
+
+    const icono = document.createElement("span");
+    icono.className = "validacion-icono";
+    icono.textContent = cumple ? "✓" : "×";
+
+    elemento.replaceChildren(
+        icono,
+        document.createTextNode(" " + texto)
+    );
 }
+
 
 function actualizarBotonRegistro() {
     const nombre = document.getElementById("nombre").value.trim();

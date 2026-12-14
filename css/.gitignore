@@ -1,3 +1,5 @@
 node_modules/
 .vscode/
 playwright/.auth/
+# Archivos y carpetas generados automáticamente
+debug.log/
