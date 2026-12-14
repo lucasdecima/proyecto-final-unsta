@@ -1237,7 +1237,6 @@ function actualizarResumenAlquiler() {
 // FUNCIONES DE NAVEGACIÓN
 //======================================================
 
-
 async function showSection(sectionId) {
 
     document
@@ -1255,6 +1254,14 @@ async function showSection(sectionId) {
     document
         .getElementById(sectionId)
         .classList.remove("d-none");
+
+    // Volver al inicio de la página al cambiar de sección.
+    if (sectionId === "home" || sectionId === "viajes") {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
 
     // Actualizar el historial al ingresar a la sección Viajes.
     if (sectionId === "viajes") {
@@ -1289,23 +1296,25 @@ async function cargarEstacionesDesdeSupabase() {
         throw new Error("El cliente de Supabase no está inicializado.");
     }
 
-    // Consultar las estaciones activas.
-    const { data: estacionesDB, error: errorEstaciones } =
-        await supabaseClient
+    // Consultar estaciones y bicicletas en paralelo.
+    const [
+        { data: estacionesDB, error: errorEstaciones },
+        { data: bicicletasDB, error: errorBicicletas }
+    ] = await Promise.all([
+        supabaseClient
             .from("estaciones")
             .select("id, nombre, direccion, latitud, longitud, capacidad_maxima, activa")
             .eq("activa", true)
-            .order("id");
+            .order("id"),
+
+        supabaseClient
+            .from("bicicletas")
+            .select("id, codigo, estacion_id, estado, qr_codigo")
+    ]);
 
     if (errorEstaciones) {
         throw errorEstaciones;
     }
-
-    // Consultar las bicicletas.
-    const { data: bicicletasDB, error: errorBicicletas } =
-        await supabaseClient
-            .from("bicicletas")
-            .select("id, codigo, estacion_id, estado, qr_codigo")
 
     if (errorBicicletas) {
         throw errorBicicletas;
@@ -1333,16 +1342,26 @@ async function cargarEstacionesDesdeSupabase() {
         ];
     });
 
+    // Crear un índice para localizar estaciones por ID.
+    const estacionesPorId = new Map(
+        estacionesDB.map(estacion => [
+            String(estacion.id),
+            estacion
+        ])
+    );
+
     // Asociar las bicicletas disponibles a sus estaciones.
     bicicletasDB.forEach(bicicleta => {
 
-        if (bicicleta.estado !== "disponible" ||
-            bicicleta.estacion_id === null) {
+        if (
+            bicicleta.estado !== "disponible" ||
+            bicicleta.estacion_id === null
+        ) {
             return;
         }
 
-        const estacion = estacionesDB.find(
-            item => String(item.id) === String(bicicleta.estacion_id)
+        const estacion = estacionesPorId.get(
+            String(bicicleta.estacion_id)
         );
 
         if (!estacion) {
@@ -1356,7 +1375,6 @@ async function cargarEstacionesDesdeSupabase() {
             id: bicicleta.id,
             codigo: bicicleta.codigo,
             qr_codigo: bicicleta.qr_codigo
-
         });
 
         estacionActual.bicis =
@@ -4191,7 +4209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("login.html");
         return;
     }
-
+    inicializarMapa();
     actualizarEstadoMembresiaHome();
     claveViajeActivo = null;
     viajeActivo = null;
@@ -4280,6 +4298,8 @@ document
 
     try {
         await cargarEstacionesDesdeSupabase();
+        renderEstaciones();
+        actualizarSelectEstaciones();
         await cargarViajeActivoDesdeSupabase();
         await cargarHistorialDesdeSupabase();
         await actualizarTiempoDisponibleHoy();
@@ -4361,12 +4381,10 @@ document
     document.getElementById("btnValidarQRModal")
     .addEventListener("click", validarQRPopup);
 
+
     // Renderizado de la aplicación.
     renderTrips();
     actualizarEstadisticas();
-    renderEstaciones();
-    actualizarSelectEstaciones();
     mostrarViajeActivo();
     actualizarBotonAlquiler();
-
 });
