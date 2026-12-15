@@ -3701,7 +3701,7 @@ function crearBicicletasAnimadas() {
         }).addTo(mapaLeaflet);
 
             marcador.bindPopup(`
-            <strong>Bicicleta simulada</strong><br>
+            <strong>Bicicleta</strong><br>
             Estado: En circulación
         `);
 
@@ -3850,7 +3850,7 @@ function moverBicicletasAnimadas() {
                 rutasBicicletas.length;
 
             bicicleta.marcador.setPopupContent(`
-            <strong>Bicicleta simulada</strong><br>
+            <strong>Bicicleta</strong><br>
             Estado: En circulación
         `);
         }
