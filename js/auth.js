@@ -326,11 +326,43 @@ async function registrar() {
             }
         });
 
-        if (error) throw error;
+        if (error) {
+            if (
+                error.message.toLowerCase().includes("already registered") ||
+                error.message.toLowerCase().includes("already been registered") ||
+                error.message.toLowerCase().includes("user already exists")
+            ) {
+                mostrarModal(
+                    "Correo ya registrado",
+                    "Este correo electrónico ya tiene una cuenta. Intentá iniciar sesión o recuperar tu contraseña.",
+                    "warning"
+                );
 
-        const mensaje = data.session
-            ? "Tu cuenta fue creada correctamente. Ya podés iniciar sesión."
-            : "Tu cuenta fue creada. Revisá tu correo electrónico para confirmar el registro antes de iniciar sesión.";
+                return;
+            }
+
+            throw error;
+        }
+
+        // Verificar si Supabase detectó un correo existente.
+        if (data.user?.identities?.length === 0) {
+            mostrarModal(
+                "Correo ya registrado",
+                "Este correo electrónico ya tiene una cuenta. Intentá iniciar sesión o recuperar tu contraseña.",
+                "warning"
+            );
+
+            return;
+        }
+
+        // Con la confirmación desactivada, esperamos una sesión inmediata.
+        if (!data.session) {
+            throw new Error("La cuenta fue creada, pero no se pudo iniciar la sesión.");
+        }
+
+        const mensaje =
+            "Tu cuenta fue creada correctamente. Ya podés iniciar sesión.";
+
 
         const modal = mostrarModal(
             "Registro exitoso",
