@@ -274,7 +274,7 @@ function verificarUbicacion() {
 
         estado.className = "alert alert-warning mt-2 mb-0";
 
-        console.log("Advertencia simulada en el intento:", intento);
+        console.log("Advertencia en el intento:", intento);
 
     }
 
@@ -292,7 +292,7 @@ function verificarUbicacion() {
 
         estado.className = "alert alert-danger mt-2 mb-0";
 
-        console.log("Error simulado en el intento:", intento);
+        console.log("Error en el intento:", intento);
 
     }
 

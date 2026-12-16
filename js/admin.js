@@ -202,6 +202,9 @@ document.getElementById("bicicletasDisponiblesAdmin").textContent =
     bicicletasDisponibles ?? 0;
 document.getElementById("bicicletasAlquiladasAdmin").textContent =
     (bicicletasAlquiladas ?? 0) + 5;
+    // ESTACIONES ACTIVAS
+document.getElementById("totalEstacionesAdmin").textContent =
+    totalEstaciones ?? 0;
 // VERIFICACIÓN
 console.log("Indicadores administrativos cargados:", {
 totalUsuarios,
